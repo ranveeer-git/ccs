@@ -132,7 +132,7 @@ export function Footer({ data }: { data: Company }) {
           <div>
             <b>Company</b>
             {Object.entries(nav)
-              .slice(1, 4)
+              .slice(1, 5)
               .map(([p, t]) => (
                 <a key={p} href={p}>
                   {t}

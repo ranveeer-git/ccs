@@ -33,6 +33,7 @@ import {
 import { Enquiry } from "./Enquiry";
 import { Network } from "./Network";
 import { Admin } from "./Admin";
+import { Gallery } from "./Gallery";
 
 const slides = ["hero", "orange", "highway"];
 const descriptions = [
@@ -248,6 +249,11 @@ function Home({ data }: { data: Company }) {
           ))}
         </div>
       </section>
+      {data.gallery.length > 0 && (
+        <div className="muted">
+          <Gallery photos={data.gallery} preview />
+        </div>
+      )}
       <section className="networkbanner">
         <div className="wrap pad">
           <Eyebrow>Service network</Eyebrow>
@@ -329,7 +335,11 @@ export function App({
           </section>
         ) : (
           <>
-            <div className="pagehero">
+            <div
+              className={
+                path === "/gallery" ? "pagehero gallery-heading" : "pagehero"
+              }
+            >
               <div className="wrap">
                 <Eyebrow>{data.name}</Eyebrow>
                 <h1>{page[0]}</h1>
@@ -346,6 +356,7 @@ export function App({
                 <ServiceCards />
               </section>
             )}
+            {path === "/gallery" && <Gallery photos={data.gallery} />}
             {path === "/fleet" && (
               <section className="wrap pad">
                 <p className="lead">
@@ -380,6 +391,11 @@ export function App({
                   The red and white side-view photographs come from the CCS
                   fleet poster. Other original website visuals are illustrative.
                 </p>
+                {data.gallery.length > 0 && (
+                  <a className="btn borderbtn" href="/gallery">
+                    View Fleet Gallery
+                  </a>
+                )}
               </section>
             )}
             {path === "/network" && <Network data={data} />}

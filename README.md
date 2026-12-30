@@ -17,6 +17,8 @@ Skip setup when `.data/owner-key.txt` exists. This workspace has already been pr
 
 ## Owner access
 
+To update /gallery, open /admin, sign in, select Gallery and choose one or more JPEG, PNG or WebP photos up to 25 MB each. Edit the captions and use the order controls, then choose Save Changes. The first three photos appear on the homepage. Removal unlists a photo without erasing its underlying file. Only upload photos suitable for public viewing. The browser resizes new uploads and strips metadata before transfer.
+
 Keep the high-entropy key in `.data/owner-key.txt` private. The server checks its SHA-256 digest, rate limits sign-in, and stores expiring sessions with HTTP-only, same-site cookies. Hosted admin access also requires a signed-in Sites identity. Every protected request checks server-side authorization. Sign out when finished. Never include .data or .env when sharing the project.
 
 To rotate, move both owner-key.txt and owner-digest out of .data into secure storage, run `pnpm run admin:setup`, restart Node and rebuild and redeploy any hosted copy. Existing session identifiers depend on the digest. A Node deployment can instead set ADMIN_KEY_SHA256 with a strong random key's hex digest. This key must never be an ordinary human password.

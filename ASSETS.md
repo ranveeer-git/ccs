@@ -1,5 +1,9 @@
 # CCS artwork
 
+## Fleet gallery
+
+The 12 photographs under public/gallery come from the supplied Churu_Fleet_Photos.zip. Each full-size WebP preserves the original framing, with a smaller preview for the grid. These photographs are distinct from generated artwork. The initial order, captions and dimensions are in src/gallery.json.
+
 ## Bengaluru and fleet update
 
 The built-in ImageGen tool produced the revised hero.webp and the new orange.webp, pickup.webp, fleet.webp and blue.webp panels in public/images. These supersede the initial versions described below. Both poster photos remain unchanged.

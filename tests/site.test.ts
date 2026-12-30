@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import sharp from "sharp";
 import { app } from "../server/site";
 import {
   pages,
@@ -10,6 +11,7 @@ import {
   today,
   pickupType,
   pickupService,
+  previewImage,
 } from "../src/content";
 import type { Store } from "../server/api";
 
@@ -85,6 +87,31 @@ test("Public pages, quote validation, protected owner operations and storage", a
       if (pages[path]) assert.match(body, /<title>/);
     }
     assert.equal((await call("/missing")).status, 404);
+    const gallery = await (await call("/gallery")).text();
+    assert.equal((gallery.match(/class="photo-tile"/g) || []).length, 12);
+    assert.equal(
+      (await (await call("/")).text()).match(/class="photo-tile"/g)?.length,
+      3,
+    );
+    for (const photo of initial.gallery) {
+      const full = await sharp("public" + photo.src).metadata();
+      const preview = previewImage(photo);
+      const thumb = await sharp("public" + preview).metadata();
+      assert.equal(full.width, photo.width);
+      assert.equal(full.height, photo.height);
+      assert.ok(Math.max(thumb.width, thumb.height) <= 750);
+      assert.ok(gallery.includes('src="' + preview + '"'));
+    }
+    assert.equal(
+      (
+        await call(
+          "/api/admin/images",
+          "POST",
+          readFileSync("public/images/poster-red.webp"),
+        )
+      ).status,
+      401,
+    );
     assert.equal((await call("/api/admin/dashboard")).status, 401);
     assert.equal(
       (await call("/api/admin/company", "PUT", initial)).status,
@@ -187,6 +214,23 @@ test("Public pages, quote validation, protected owner operations and storage", a
     assert.equal(upload.status, 200);
     const { url } = (await upload.json()) as any;
     assert.equal((await call(url)).status, 200);
+    const added = {
+      src: url,
+      thumb: url,
+      width: 345,
+      height: 177,
+      caption: "Fleet upload test",
+    };
+    assert.equal(
+      (
+        await call("/api/admin/company", "PUT", {
+          ...state.company,
+          gallery: [{ ...added, src: "https://example.com/bad" }],
+        })
+      ).status,
+      400,
+    );
+    state.company.gallery.unshift(added);
     state.company.vehicles[0].images.push(url);
     state.company.intro = "New verified introduction";
     assert.equal(
@@ -194,10 +238,26 @@ test("Public pages, quote validation, protected owner operations and storage", a
       200,
     );
     const home = await (await call("/")).text();
+    assert.equal((await dashboard()).company.gallery[0].src, url);
+    assert.match(
+      await (await call("/gallery")).text(),
+      /alt="Fleet upload test"/,
+    );
+    assert.match(home, /alt="Fleet upload test"/);
+    state.company.gallery.shift();
+    assert.equal(
+      (await call("/api/admin/company", "PUT", state.company)).status,
+      200,
+    );
+    assert.doesNotMatch(
+      await (await call("/gallery")).text(),
+      /Fleet upload test/,
+    );
     assert.match(home, /New verified introduction/);
     assert.doesNotMatch(home, /Dankuni/);
     const legacy = {
       ...initial,
+      gallery: undefined,
       email: "",
       offices: [
         {
@@ -235,6 +295,7 @@ test("Public pages, quote validation, protected owner operations and storage", a
     assert.match(updated, /tel:\+918269842004/);
     assert.match(updated, /mailto:churutrailerservice@gmail\.com/);
     assert.match(updated, /712311/);
+    assert.equal((await dashboard()).company.gallery.length, 12);
     assert.doesNotMatch(updated, /tel:\+918233032004/);
     assert.equal((await call("/api/admin/logout", "POST", {})).status, 200);
     assert.equal((await call("/api/admin/dashboard")).status, 401);

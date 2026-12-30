@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { labels, statuses, type Company } from "./content";
+import {
+  labels,
+  statuses,
+  previewImage,
+  type Company,
+  type GalleryPhoto,
+} from "./content";
+import { preparePhoto } from "./galleryUpload";
+import { ImagePlus, ChevronUp, ChevronDown } from "lucide-react";
 
 type Entry = {
   id: string;
@@ -8,7 +16,14 @@ type Entry = {
   details: Record<string, string>;
 };
 type Dashboard = { company: Company; rows: Entry[]; more: boolean };
-const tabs = ["Enquiries", "Fleet", "Offices", "Regions", "Company"] as const;
+const tabs = [
+  "Enquiries",
+  "Gallery",
+  "Fleet",
+  "Offices",
+  "Regions",
+  "Company",
+] as const;
 type Tab = (typeof tabs)[number];
 async function request(path: string, method = "GET", value?: unknown) {
   const res = await fetch("/api/" + path, {
@@ -29,6 +44,7 @@ export function Admin() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
+    [progress, setProgress] = useState(""),
     [offset, setOffset] = useState(0);
   async function run(fn: () => Promise<void>) {
     setBusy(true);
@@ -40,6 +56,7 @@ export function Admin() {
       setError(e instanceof Error ? e.message : "Network request failed.");
     } finally {
       setBusy(false);
+      setProgress("");
     }
   }
   async function load(start = 0, keep = false) {
@@ -88,6 +105,36 @@ export function Admin() {
     edit(next);
     setState({ ...state!, company: next });
     setNotice("Unsaved changes");
+  }
+  async function addPhotos(files: File[]) {
+    if (files.length + data.gallery.length > 250)
+      throw new Error("The gallery can hold up to 250 photos.");
+    const additions: GalleryPhoto[] = [];
+    try {
+      for (const file of files) {
+        setProgress(
+          "Preparing photo " +
+            (additions.length + 1) +
+            " of " +
+            files.length +
+            "…",
+        );
+        additions.push(
+          await preparePhoto(
+            file,
+            async (photo) => (await request("admin/images", "POST", photo)).url,
+          ),
+        );
+      }
+    } finally {
+      if (additions.length) change((d) => d.gallery.unshift(...additions));
+    }
+  }
+  function movePhoto(index: number, destination: number) {
+    change((d) => {
+      const [photo] = d.gallery.splice(index, 1);
+      d.gallery.splice(destination, 0, photo);
+    });
   }
   function input(
     title: string,
@@ -395,6 +442,92 @@ export function Admin() {
             </button>
           </>
         )}
+        {tab === "Gallery" && (
+          <>
+            <div className="sectionhead">
+              <div>
+                <h2>Fleet gallery</h2>
+                <p>
+                  The first three photos appear on the homepage. Save changes to
+                  publish your edits.
+                </p>
+              </div>
+              <a
+                href="/gallery"
+                target="_blank"
+                rel="noreferrer"
+                className="btn borderbtn"
+              >
+                View Gallery
+              </a>
+            </div>
+            <label className="gallery-upload">
+              <ImagePlus size={26} />
+              Add gallery photos
+              <span>JPEG, PNG or WebP · Up to 25 MB each</span>
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  const files = Array.from(e.target.files || []);
+                  e.target.value = "";
+                  if (files.length) run(() => addPhotos(files));
+                }}
+              />
+            </label>
+            <div className="gallery-editor">
+              {data.gallery.map((photo, i) => (
+                <article className="panel" key={photo.src}>
+                  <img
+                    src={previewImage(photo)}
+                    alt={photo.caption}
+                    loading="lazy"
+                  />
+                  <label>
+                    Photo caption
+                    <input
+                      value={photo.caption}
+                      required
+                      maxLength={160}
+                      onChange={(e) =>
+                        change((d) => (d.gallery[i].caption = e.target.value))
+                      }
+                    />
+                  </label>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      aria-label={"Move photo " + (i + 1) + " earlier"}
+                      disabled={i === 0}
+                      onClick={() => movePhoto(i, i - 1)}
+                    >
+                      <ChevronUp />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={"Move photo " + (i + 1) + " later"}
+                      disabled={i === data.gallery.length - 1}
+                      onClick={() => movePhoto(i, i + 1)}
+                    >
+                      <ChevronDown />
+                    </button>
+                    {i > 0 && (
+                      <button
+                        type="button"
+                        className="textlink"
+                        onClick={() => movePhoto(i, 0)}
+                      >
+                        Make first
+                      </button>
+                    )}
+                    {remove((d) => d.gallery.splice(i, 1))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
         {tab === "Fleet" && (
           <>
             {data.vehicles.map((item, i) => (
@@ -500,7 +633,7 @@ export function Admin() {
         {error ? (
           <span role="alert">{error}</span>
         ) : (
-          <span role="status">{busy ? "Working…" : notice}</span>
+          <span role="status">{busy ? progress || "Working…" : notice}</span>
         )}
       </div>
     </section>

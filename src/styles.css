@@ -1591,3 +1591,230 @@ select {
     grid-template-columns: 1fr;
   }
 }
+@media (min-width: 1101px) and (max-width: 1350px) {
+  nav {
+    gap: clamp(0.85rem, 1.25vw, 1.1rem);
+    font-size: 0.89rem;
+  }
+  .topbar {
+    width: 94%;
+    gap: 0.75rem;
+  }
+  .topbar .actions {
+    gap: 1rem;
+  }
+}
+.pagehero.gallery-heading {
+  background-image:
+    linear-gradient(90deg, #05162df7, #071b38bd 44%, #081d3938),
+    url("/gallery/11-blue-fleet-profile.webp");
+  background-position: center 50%;
+}
+.photo-grid {
+  display: grid;
+  gap: clamp(0.75rem, 1.4vw, 1.5rem);
+}
+.photo-row {
+  display: flex;
+  gap: clamp(0.75rem, 1.4vw, 1.5rem);
+  align-items: flex-start;
+}
+.photo-tile {
+  flex-basis: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e7edf3;
+  min-width: 0;
+  max-height: 65vh;
+  box-shadow: 0 5px 15px #081b3512;
+  cursor: zoom-in;
+}
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.35s ease;
+}
+.photo-tile:hover img {
+  transform: scale(1.035);
+}
+.photo-tile span,
+.photo-viewer button {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #071a36ba;
+  border-radius: 50%;
+  border: 1px solid #ffffff80;
+  width: 40px;
+  height: 40px;
+}
+.photo-tile span {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  transition: background 0.22s;
+}
+.photo-tile:is(:hover, :focus-visible) span,
+.photo-viewer button:hover {
+  background: #d8510a;
+}
+body:has(.photo-viewer[open]) {
+  overflow: hidden;
+}
+.photo-viewer {
+  margin: auto;
+  background: transparent;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  overflow: hidden;
+}
+.photo-viewer[open] {
+  display: grid;
+  place-items: center;
+}
+.photo-viewer::backdrop {
+  background: #030e20f7;
+}
+.photo-viewer figure {
+  width: fit-content;
+  max-width: 85vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.photo-viewer figure img {
+  max-height: 75dvh;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.photo-viewer figcaption {
+  font-size: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 80vw;
+}
+.photo-viewer figcaption span {
+  display: inline-block;
+  color: #ff883f;
+  font-weight: 700;
+  margin-right: 1rem;
+}
+.photo-viewer button {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+}
+.photo-close {
+  top: 20px;
+  right: 22px;
+}
+.photo-prev {
+  left: 2vw;
+}
+.photo-next {
+  right: 2vw;
+}
+.gallery-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1.8rem;
+  padding: 1.4rem;
+  border: 1px dashed #87a0bb;
+  border-radius: 14px;
+  background: var(--light);
+  font-size: 1.1rem;
+}
+.gallery-upload svg {
+  color: #e3590d;
+}
+.gallery-upload span {
+  font-size: 0.9rem;
+  font-weight: 450;
+  color: var(--muted);
+}
+.gallery-upload input {
+  cursor: pointer;
+}
+.gallery-upload input::file-selector-button {
+  color: white;
+  background: var(--navy);
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 1rem;
+  padding: 0.5rem 0.9rem;
+}
+.gallery-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 1.5rem;
+}
+.gallery-editor img {
+  width: 100%;
+  background: #071a34;
+  object-fit: contain;
+  height: 240px;
+}
+.gallery-editor label {
+  padding: 1rem;
+}
+.gallery-editor .actions {
+  padding: 0 1rem 1rem;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+.gallery-editor button:disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+.gallery-editor button[aria-label] {
+  padding: 0.3rem;
+  border-radius: 6px;
+  background: var(--light);
+}
+.gallery-editor .danger {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .photo-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .photo-tile {
+    width: 100%;
+    max-height: 80vh;
+  }
+  .photo-viewer figure {
+    max-width: 96vw;
+  }
+  .photo-viewer figure img {
+    max-height: calc(100dvh - 225px);
+  }
+  .photo-viewer figcaption {
+    font-size: 0.9rem;
+    max-height: 4.5rem;
+    overflow: auto;
+  }
+  .photo-prev,
+  .photo-next {
+    bottom: 20px;
+  }
+  .photo-prev {
+    left: calc(50% - 56px);
+  }
+  .photo-next {
+    right: calc(50% - 56px);
+  }
+  .photo-close {
+    top: 12px;
+    right: 14px;
+  }
+}

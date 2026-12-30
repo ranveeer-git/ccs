@@ -1,13 +1,29 @@
+import fleetPhotos from "./gallery.json";
+
+export type GalleryPhoto = {
+  src: string;
+  thumb?: string;
+  caption: string;
+  width: number;
+  height: number;
+};
+export const previewImage = (photo: GalleryPhoto) =>
+  photo.thumb ?? photo.src.replace(/\.webp$/, "-sm.webp");
 export const nav = {
   "/": "Home",
   "/about": "About Us",
   "/services": "Services",
   "/fleet": "Our Fleet",
+  "/gallery": "Gallery",
   "/network": "Network",
   "/offices": "Offices",
   "/contact": "Contact",
 };
 export const pages: Record<string, [string, string]> = {
+  "/gallery": [
+    "Fleet Gallery",
+    "Browse photographs of Churu Container Service trucks, container bodies and decorated cabs on Indian roads and in the yard.",
+  ],
   "/": [
     "Container Transport Across India",
     "Book 32-foot single and multi-axle container trucks, dedicated fleet services and freight contracts with Churu Container Service.",
@@ -152,6 +168,7 @@ const offices: Office[] = [
   },
 ];
 export const initial = {
+  gallery: fleetPhotos as GalleryPhoto[],
   name: "Churu Container Service",
   intro:
     "Churu Container Service provides dependable container transportation and fleet services across India. We specialize in 32-feet container vehicles and transportation contracts for businesses of all sizes.",

@@ -18,6 +18,7 @@ type LegacyOffice = Omit<Company["offices"][number], "contacts" | "email"> & {
   phone: string;
 };
 function upgradeProfile(saved: Company) {
+  saved.gallery ??= initial.gallery;
   if (saved.offices.every((o) => Array.isArray(o.contacts))) return saved;
   const offices = (saved.offices as unknown as LegacyOffice[]).map((old) => {
     const match = initial.offices.find((o) => o.city === old.city);

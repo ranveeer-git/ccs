@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { today, pickupType, isBengaluru } from "../src/content";
+import { today, pickupType, isBengaluru, initial } from "../src/content";
 const field = (max = 100, min = 1) =>
   z
     .string()
@@ -65,7 +65,22 @@ export const enquiry = z
       path: ["pickup"],
     },
   );
+const uploadedPhoto = z.string().regex(/^\/media\/[a-f0-9-]{36}$/);
+const includedPhotos = new Set(initial.gallery.map((photo) => photo.src));
 export const company = z.strictObject({
+  gallery: z
+    .array(
+      z.strictObject({
+        src: uploadedPhoto.or(
+          z.string().refine((src) => includedPhotos.has(src)),
+        ),
+        thumb: uploadedPhoto.optional(),
+        caption: field(160),
+        width: z.number().int().positive().max(8192),
+        height: z.number().int().positive().max(8192),
+      }),
+    )
+    .max(250),
   name: field(),
   intro: field(450),
   about: field(1500),

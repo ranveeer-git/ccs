@@ -45,6 +45,11 @@ const json = (obj: unknown) => JSON.stringify(obj).replaceAll("<", "\\u003c");
 app.get("*", async (c) => {
   const url = new URL(c.req.url),
     path = url.pathname.replace(/\/$/, "") || "/";
+  if (path === "/admin" && !c.env.identity) {
+    return c.html(
+      '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Owner sign-in | CCS</title><link rel="stylesheet" href="/client.css"></head><body><main class="wrap pad"><div class="panel login formbox"><h2>Owner sign-in</h2><p>Sign in to the site, then enter your CCS owner key.</p><a class="btn navy" target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Sign in with ChatGPT</a></div></main></body></html>',
+    );
+  }
   const page = Object.hasOwn(pages, path) ? pages[path] : undefined;
   const data = await readCompany(c.env);
   const props = { data, path, search: url.search };
