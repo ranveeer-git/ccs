@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+networkConcurrency: 16
+fetchRetries: 3
+fetchTimeout: 90000
