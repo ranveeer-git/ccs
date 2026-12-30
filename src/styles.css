@@ -670,14 +670,100 @@ ul {
   height: 35px;
   margin-bottom: 1.2rem;
 }
-.office a {
-  margin-top: 0.9rem;
+.office-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
 }
-.office a:first-of-type {
-  color: var(--navy);
+.office {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.35rem;
+}
+.office.headquarters {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  border-top: 4px solid var(--orange);
 }
 .office p {
-  margin: 0.45rem 0 1rem;
+  margin: 0.65rem 0 1rem;
+  max-width: 54ch;
+}
+.office .mini {
+  letter-spacing: 0.08em;
+}
+.office h3 {
+  font-size: 1.65rem;
+}
+.office .directions {
+  font-size: 0.96rem;
+  color: #b44507;
+}
+.office-contacts {
+  width: 100%;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+}
+.headquarters .office-contacts {
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 0 0 0 2rem;
+}
+.office-contacts strong {
+  display: block;
+  margin: 0.9rem 0 0.25rem;
+  letter-spacing: 0;
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.office-contacts > div:first-child strong {
+  margin-top: 0;
+}
+.office-contacts a {
+  color: var(--navy);
+  padding: 0.18rem 0;
+  max-width: 100%;
+  width: fit-content;
+}
+.office-contacts a:hover,
+.office .directions:hover {
+  color: #c34c00;
+  text-decoration: underline;
+}
+.office-contacts svg {
+  color: #d6570e;
+  flex-shrink: 0;
+}
+.office-email {
+  margin-top: 0.8rem;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.phones a[href^="mailto:"] {
+  font-size: 0.94rem;
+  word-break: break-word;
+}
+.phones a svg {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .office-directory {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .office.headquarters {
+    display: flex;
+    gap: 1.35rem;
+  }
+  .headquarters .office-contacts {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 1.2rem 0 0;
+  }
 }
 footer {
   background: #061832;

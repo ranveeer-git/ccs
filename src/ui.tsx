@@ -5,6 +5,8 @@ import {
   Phone,
   FileText,
   MapPin,
+  Mail,
+  Navigation,
   Truck,
   Check,
   ChevronLeft,
@@ -241,33 +243,77 @@ export function Controls({
 }
 export function OfficeCards({ data }: { data: Company }) {
   return (
-    <div className="cards">
-      {data.offices.map((o, i) => (
-        <article key={i} className="panel office">
-          <MapPin />
-          <div className="mini">{o.type}</div>
-          <h3>{o.city}</h3>
-          <p>{o.address || o.state}</p>
-          <a href={"tel:+91" + (o.phone || data.people[0].phone)}>
-            <Phone size={17} />
-            {o.phone ? phone(o.phone) : "Call CCS bookings"}
-          </a>
-          <a
-            target="_blank"
-            rel="noreferrer"
-            href={
-              "https://www.google.com/maps/dir/?api=1&destination=" +
-              encodeURIComponent(
-                [o.address, o.city, o.state, "India"]
-                  .filter(Boolean)
-                  .join(", "),
-              )
-            }
+    <div className="office-directory">
+      {data.offices.map((o, i) => {
+        const head = o.type === "Head Office";
+        const email = o.email || (head ? data.email : "");
+        const destination = [
+          o.address,
+          ...[o.city, o.state].filter(
+            (part) => !o.address.toLowerCase().includes(part.toLowerCase()),
+          ),
+          "India",
+        ]
+          .filter(Boolean)
+          .join(", ");
+        return (
+          <article
+            key={i}
+            className={"panel office" + (head ? " headquarters" : "")}
           >
-            Get Directions {!o.address && "to " + o.city}
-          </a>
-        </article>
-      ))}
+            <div className="office-location">
+              <div className="mini">
+                <MapPin size={20} />
+                {o.type}
+              </div>
+              <h3>{o.city}</h3>
+              <p>{o.address || o.state}</p>
+              <a
+                className="directions"
+                target="_blank"
+                rel="noreferrer"
+                href={
+                  "https://www.google.com/maps/dir/?api=1&destination=" +
+                  encodeURIComponent(destination)
+                }
+              >
+                <Navigation size={16} />
+                {o.address ? "Get Directions" : "Get Directions to " + o.city}
+              </a>
+            </div>
+            <div className="office-contacts">
+              {o.contacts.map((c, j) => (
+                <div key={j}>
+                  {c.name && c.name !== o.contacts[j - 1]?.name && (
+                    <strong>{c.name}</strong>
+                  )}
+                  <a
+                    href={"tel:+91" + c.phone}
+                    aria-label={
+                      "Call " + (c.name || o.city) + " " + phone(c.phone)
+                    }
+                  >
+                    <Phone size={16} />
+                    {phone(c.phone)}
+                  </a>
+                </div>
+              ))}
+              {!o.contacts.length && (
+                <a href={"tel:+91" + data.people[0].phone}>
+                  <Phone size={16} />
+                  Call CCS bookings
+                </a>
+              )}
+              {email && (
+                <a className="office-email" href={"mailto:" + email}>
+                  <Mail size={17} />
+                  <span>{email}</span>
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }

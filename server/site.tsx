@@ -58,7 +58,9 @@ app.get("*", async (c) => {
     email: data.email || undefined,
     location: data.offices.map((o) => ({
       "@type": "Place",
-      name: o.type,
+      name: o.type + " · " + o.city,
+      telephone: o.contacts.map((c) => "+91" + c.phone),
+      email: o.email || (o.type === "Head Office" ? data.email : undefined),
       address: {
         "@type": "PostalAddress",
         addressLocality: o.city,

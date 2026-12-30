@@ -310,21 +310,21 @@ export function Admin() {
         {tab === "Offices" && (
           <>
             <p>
-              Verify each office phone and address before publishing. Leave the
-              phone blank to use the main booking contact. The Dankuni address
-              is an unverified draft.
+              Verify contact details before publishing. Add one entry per phone
+              number. The head office uses the company email unless you provide
+              another address.
             </p>
             {data.offices.map((o, i) => (
               <div className="panel editor" key={i}>
                 <div className="adminfields">
-                  {(["city", "state", "type", "phone", "address"] as const).map(
+                  {(["city", "state", "type", "email", "address"] as const).map(
                     (k, j) =>
                       input(
                         [
                           "City",
                           "State",
                           "Office type",
-                          "Phone (10 digits)",
+                          "Office email",
                           "Street address",
                         ][j],
                         o[k],
@@ -333,6 +333,31 @@ export function Admin() {
                       ),
                   )}
                 </div>
+                {o.contacts.map((contact, j) => (
+                  <div className="adminfields" key={j}>
+                    {input(
+                      "Contact name and role",
+                      contact.name,
+                      (d, v) => (d.offices[i].contacts[j].name = v),
+                    )}
+                    {input(
+                      "Phone (10 digits)",
+                      contact.phone,
+                      (d, v) => (d.offices[i].contacts[j].phone = v),
+                    )}
+                    {remove((d) => d.offices[i].contacts.splice(j, 1))}
+                  </div>
+                ))}
+                <button
+                  className="btn borderbtn mb-5"
+                  onClick={() =>
+                    change((d) =>
+                      d.offices[i].contacts.push({ name: "", phone: "" }),
+                    )
+                  }
+                >
+                  Add Office Contact
+                </button>
                 <div className="actions">
                   <label>
                     <input
@@ -359,7 +384,8 @@ export function Admin() {
                     state: "",
                     type: "Branch Office",
                     address: "",
-                    phone: "",
+                    email: "",
+                    contacts: [],
                     published: false,
                   }),
                 )

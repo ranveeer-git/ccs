@@ -13,15 +13,43 @@ export type Store = {
   identity: string;
 };
 export type Env = { Bindings: Store };
-const draft = {
-  city: "Dankuni",
-  state: "West Bengal",
-  type: "Additional address",
-  phone: "",
-  address:
-    "Flat No. 203, 2nd Floor, Golden Key Apartment, North Subhaspally, New Delhi Road, Dankuni, Hooghly – 712311",
-  published: false,
+// Older saved profiles had one phone per office and a provisional Dankuni address.
+type LegacyOffice = Omit<Company["offices"][number], "contacts" | "email"> & {
+  phone: string;
 };
+function upgradeProfile(saved: Company) {
+  if (saved.offices.every((o) => Array.isArray(o.contacts))) return saved;
+  const offices = (saved.offices as unknown as LegacyOffice[]).map((old) => {
+    const match = initial.offices.find((o) => o.city === old.city);
+    if (
+      match &&
+      old.city === "Dankuni" &&
+      old.type === "Additional address" &&
+      !old.phone &&
+      old.address ===
+        "Flat No. 203, 2nd Floor, Golden Key Apartment, North Subhaspally, New Delhi Road, Dankuni, Hooghly – 712311"
+    )
+      return match;
+    const { phone, ...office } = old;
+    const contacts = match?.contacts.slice() ?? [];
+    if (phone && !contacts.some((c) => c.phone === phone))
+      contacts.unshift({ name: "", phone });
+    return {
+      ...office,
+      address: old.address || match?.address || "",
+      contacts,
+      email: match?.email || "",
+    };
+  });
+  for (const card of initial.offices) {
+    if (
+      ["Dankuni", "Vadodara"].includes(card.city) &&
+      !offices.some((o) => o.city === card.city)
+    )
+      offices.push(card);
+  }
+  return { ...saved, email: saved.email || initial.email, offices };
+}
 const hash = async (value: string) =>
   Array.from(
     new Uint8Array(
@@ -31,9 +59,7 @@ const hash = async (value: string) =>
   ).join("");
 export async function readCompany(db: Store, admin = false): Promise<Company> {
   const [row] = await db.query("SELECT value FROM settings WHERE id='company'");
-  const data: Company = row
-    ? JSON.parse(row.value)
-    : { ...initial, offices: [...initial.offices, draft] };
+  const data: Company = row ? upgradeProfile(JSON.parse(row.value)) : initial;
   return admin
     ? data
     : { ...data, offices: data.offices.filter((o) => o.published) };

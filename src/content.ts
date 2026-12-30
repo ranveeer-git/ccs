@@ -30,7 +30,7 @@ export const pages: Record<string, [string, string]> = {
   ],
   "/offices": [
     "Our Offices",
-    "Find Churu Container Service in Mandideep, Indore and Bengaluru. Call our team or get directions.",
+    "Contact Churu Container Service in Mandideep, Indore, Bengaluru and Dankuni, or reach the Churu Trailer Service team in Vadodara.",
   ],
   "/quote": [
     "Get a Transport Quote",
@@ -83,6 +83,74 @@ export const statuses = [
   "Booked",
   "Closed",
 ] as const;
+export type Office = {
+  city: string;
+  state: string;
+  type: string;
+  address: string;
+  contacts: { name: string; phone: string }[];
+  email: string;
+  published: boolean;
+};
+const offices: Office[] = [
+  {
+    city: "Mandideep",
+    state: "Madhya Pradesh",
+    type: "Head Office",
+    address:
+      "Flat No. GF-6, Tapti Block No. 4, Indus Reality Colony, Satlapur Road, Mandideep – 462046, Dist. Raisen (Bhopal), Madhya Pradesh",
+    contacts: [
+      { name: "Mangilal Swami · Proprietor", phone: "8962932004" },
+      { name: "Mangilal Swami · Proprietor", phone: "9340394466" },
+      { name: "Ashok Kumar · Fleet Incharge", phone: "9950435812" },
+      { name: "Anil Kumar Lodhi", phone: "9589802004" },
+    ],
+    email: "",
+    published: true,
+  },
+  {
+    city: "Indore",
+    state: "Madhya Pradesh",
+    type: "Branch Office",
+    address: "",
+    contacts: [{ name: "", phone: "8269842004" }],
+    email: "",
+    published: true,
+  },
+  {
+    city: "Bengaluru",
+    state: "Karnataka",
+    type: "Branch Office",
+    address: "",
+    contacts: [{ name: "", phone: "8233032004" }],
+    email: "",
+    published: true,
+  },
+  {
+    city: "Dankuni",
+    state: "West Bengal",
+    type: "Kolkata Office",
+    address:
+      "Flat No. 203, 2nd Floor, Golden Key Apartment, North Subhaspally, New Delhi Road, Dankuni, Hooghly – 712311, West Bengal",
+    contacts: [{ name: "Ashok Kumar · Kolkata", phone: "8269302004" }],
+    email: "",
+    published: true,
+  },
+  {
+    city: "Vadodara",
+    state: "Gujarat",
+    type: "Churu Trailer Service",
+    address:
+      "F.F. 21, Siddheshwar Habitet, Near Mangla Green Hotel, Tarsali, Vadodara – 390009, Gujarat",
+    contacts: [
+      { name: "Rohitash Saharan · Proprietor", phone: "8490882004" },
+      { name: "Rohitash Saharan · Proprietor", phone: "9549347400" },
+      { name: "Virender Saharan", phone: "8460312004" },
+    ],
+    email: "churutrailerservice@gmail.com",
+    published: true,
+  },
+];
 export const initial = {
   name: "Churu Container Service",
   intro:
@@ -93,39 +161,14 @@ export const initial = {
     "To make every container booking straightforward, from choosing the right vehicle to coordinating pickup and delivery.",
   vision:
     "To be a dependable transport partner for businesses moving goods between India’s industrial centres and growing markets.",
-  email: "",
+  email: "churucontainerservice@gmail.com",
   whatsapp: "8269302004",
   people: [
     { name: "Ashok Kumar", phone: "8269302004" },
     { name: "Ashok Kumar", phone: "9079839517" },
     { name: "Mangilal Swami", phone: "8962932004" },
   ],
-  offices: [
-    {
-      city: "Mandideep",
-      state: "Madhya Pradesh",
-      type: "Head Office",
-      phone: "8962932004",
-      address: "",
-      published: true,
-    },
-    {
-      city: "Indore",
-      state: "Madhya Pradesh",
-      type: "Branch Office",
-      phone: "",
-      address: "",
-      published: true,
-    },
-    {
-      city: "Bengaluru",
-      state: "Karnataka",
-      type: "Branch Office",
-      phone: "",
-      address: "",
-      published: true,
-    },
-  ],
+  offices,
   regions: [
     {
       name: "Madhya Pradesh",

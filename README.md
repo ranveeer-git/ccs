@@ -23,8 +23,8 @@ To rotate, move both owner-key.txt and owner-digest out of .data into secure sto
 
 ## Before going public
 
-- Confirm that Ashok Kumar’s first number accepts WhatsApp. Update it in Company if required. Contact and quotation requests save directly to the dashboard. Adding a verified business email enables email links and an optional prefilled email draft after submission. No automated mail is sent.
-- Under Offices, verify the additional Dankuni address against the original poster and enter confirmed branch phone numbers and street addresses. The draft stays hidden until marked verified and saved. City-level directions and the central booking number are used where needed.
+- Confirm that Ashok Kumar’s first number accepts WhatsApp. Contact and quotation requests save directly to the dashboard. The Company email is used for head office enquiries and optional email drafts after submission. No automated mail is sent.
+- Under Offices, manage phone numbers, contacts and email addresses for each location. Mandideep, Dankuni and the Churu Trailer Service office in Vadodara have street addresses from the supplied business cards. Indore and Bengaluru use city-level directions until more precise locations are supplied.
 - Replace illustrative photos in Fleet with actual vehicle photos. Upload a JPEG, PNG or WebP under 4 MB, set its cover position, then save. Removing a photo from a gallery does not delete its backing file. Uploaded images are served by URL, so only upload public marketing material.
 - Check the sample city suggestions, map boundaries, cargo descriptions and wording with CCS. Region names are matched to map labels. Other routes are enquiries, never live tracking. The indicative map is adapted from MapSVG via @svg-maps/india under CC BY 4.0 and credited on /network. See ASSETS.md for the artwork prompts and provenance.
 

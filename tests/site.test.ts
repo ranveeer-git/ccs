@@ -58,7 +58,30 @@ test("Public pages, quote validation, protected owner operations and storage", a
       const res = await call(path);
       assert.equal(res.status, 200, path);
       const body = await res.text();
-      assert.doesNotMatch(body, /Dankuni|712311/);
+      if (["/offices", "/contact", "/"].includes(path)) {
+        for (const number of [
+          "8962932004",
+          "9340394466",
+          "9950435812",
+          "9589802004",
+          "8269842004",
+          "8233032004",
+          "8269302004",
+          "8490882004",
+          "9549347400",
+          "8460312004",
+        ]) {
+          assert.ok(
+            body.includes('href="tel:+91' + number + '"'),
+            path + " " + number,
+          );
+        }
+        assert.match(body, /mailto:churucontainerservice@gmail\.com/);
+        assert.match(body, /mailto:churutrailerservice@gmail\.com/);
+        assert.equal((body.match(/<h3>Dankuni<\/h3>/g) || []).length, 1);
+        for (const pin of ["462046", "712311", "390009"])
+          assert.match(body, new RegExp('destination=[^"]*' + pin));
+      }
       if (pages[path]) assert.match(body, /<title>/);
     }
     assert.equal((await call("/missing")).status, 404);
@@ -139,7 +162,10 @@ test("Public pages, quote validation, protected owner operations and storage", a
     );
     const state = await dashboard();
     assert.equal(state.rows.length, 3);
-    assert.equal(state.company.offices.at(-1).published, false);
+    assert.equal(state.company.offices.length, 5);
+    state.company.offices.find(
+      (o: { city: string }) => o.city === "Dankuni",
+    ).published = false;
     assert.equal(
       (
         await call("/api/admin/status/" + state.rows[0].id, "PUT", {
@@ -170,6 +196,46 @@ test("Public pages, quote validation, protected owner operations and storage", a
     const home = await (await call("/")).text();
     assert.match(home, /New verified introduction/);
     assert.doesNotMatch(home, /Dankuni/);
+    const legacy = {
+      ...initial,
+      email: "",
+      offices: [
+        {
+          city: "Indore",
+          state: "Madhya Pradesh",
+          type: "Branch Office",
+          address: "Custom street",
+          phone: "",
+          published: true,
+        },
+        {
+          city: "Bengaluru",
+          state: "Karnataka",
+          type: "Branch Office",
+          address: "",
+          phone: "",
+          published: false,
+        },
+        {
+          city: "Dankuni",
+          state: "West Bengal",
+          type: "Additional address",
+          address:
+            "Flat No. 203, 2nd Floor, Golden Key Apartment, North Subhaspally, New Delhi Road, Dankuni, Hooghly – 712311",
+          phone: "",
+          published: false,
+        },
+      ],
+    };
+    await db.query("UPDATE settings SET value=$1 WHERE id='company'", [
+      JSON.stringify(legacy),
+    ]);
+    const updated = await (await call("/offices")).text();
+    assert.match(updated, /Custom street/);
+    assert.match(updated, /tel:\+918269842004/);
+    assert.match(updated, /mailto:churutrailerservice@gmail\.com/);
+    assert.match(updated, /712311/);
+    assert.doesNotMatch(updated, /tel:\+918233032004/);
     assert.equal((await call("/api/admin/logout", "POST", {})).status, 200);
     assert.equal((await call("/api/admin/dashboard")).status, 401);
   } finally {
