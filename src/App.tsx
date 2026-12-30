@@ -12,14 +12,12 @@ import {
   Container,
   Handshake,
   Phone,
-  Route,
   CalendarDays,
-  Warehouse,
   FileCheck2,
   MapPin,
   Mail,
 } from "lucide-react";
-import { services, phone, type Company, pages } from "./content";
+import { pickupService, services, phone, type Company, pages } from "./content";
 import {
   Header,
   Footer,
@@ -39,7 +37,7 @@ import { Admin } from "./Admin";
 const slides = ["hero", "orange", "highway"];
 const descriptions = [
   "CCS container truck on an Indian expressway at sunset",
-  "Orange 32-foot single axle truck on the highway",
+  "Ashok Leyland truck with an orange CCS container",
   "Interstate highway winding through green hills",
 ];
 const features = [
@@ -121,19 +119,11 @@ function Hero({ data }: { data: Company }) {
 }
 function ServiceCards({ home = false }: { home?: boolean }) {
   return (
-    <div className="cards">
+    <div className={home ? "cards" : "pairs"}>
       {services
         .slice(0, home ? 3 : undefined)
         .map(([title, image, desc, ...values], i) => {
-          const Icon = [
-            Container,
-            Truck,
-            FileCheck2,
-            Warehouse,
-            Route,
-            Handshake,
-            Truck,
-          ][i];
+          const Icon = [Container, Truck, FileCheck2, Handshake][i];
           return (
             <article key={title} className="panel service">
               <div className="servicepic">
@@ -366,6 +356,25 @@ export function App({
                   {data.vehicles.map((v, i) => (
                     <Vehicle key={i} v={v} />
                   ))}
+                </div>
+                <div className="panel pickup-feature">
+                  <img
+                    loading="lazy"
+                    src="/images/pickup.webp"
+                    alt="Ashok Leyland enclosed pickup with movers in Bengaluru"
+                  />
+                  <div className="cardbody">
+                    <Eyebrow>Bengaluru</Eyebrow>
+                    <h3>{pickupService}</h3>
+                    <p>
+                      For a local move, share the pickup and delivery areas, the
+                      number of cartons and the size of your largest item.
+                    </p>
+                    <Quote
+                      label="Enquire About a Pickup"
+                      params={{ service: pickupService }}
+                    />
+                  </div>
                 </div>
                 <p className="caption">
                   The red and white side-view photographs come from the CCS

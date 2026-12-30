@@ -1,6 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Mail, Send } from "lucide-react";
-import { type Company, labels, shareText, today, services } from "./content";
+import {
+  type Company,
+  labels,
+  shareText,
+  today,
+  services,
+  pickupService,
+  pickupType,
+} from "./content";
 import { WhatsApp } from "./ui";
 
 export function Cities({ data }: { data: Company }) {
@@ -29,6 +37,11 @@ export function Enquiry({
 }) {
   const params = new URLSearchParams(search);
   const service = services.find((s) => s[0] === params.get("service"))?.[0];
+  const pickupRequest =
+    service === pickupService || params.get("vehicle") === pickupType;
+  const [vehicle, setVehicle] = useState(
+    pickupRequest ? pickupType : params.get("vehicle") || "",
+  );
   const [result, setResult] = useState<{ id: string; text: string }>();
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -180,7 +193,10 @@ export function Enquiry({
                   minLength={2}
                   maxLength={90}
                   list="cities"
-                  defaultValue={params.get(k)?.slice(0, 90)}
+                  defaultValue={
+                    params.get(k)?.slice(0, 90) ||
+                    (pickupRequest && k === "pickup" ? "Bengaluru" : "")
+                  }
                   placeholder="Select or type city"
                 />
               </label>
@@ -200,7 +216,8 @@ export function Enquiry({
               <select
                 name="container"
                 required
-                defaultValue={params.get("vehicle") || ""}
+                value={vehicle}
+                onChange={(e) => setVehicle(e.target.value)}
               >
                 <option value="" disabled>
                   Select container
@@ -208,6 +225,7 @@ export function Enquiry({
                 {data.vehicles.map((v, i) => (
                   <option key={i}>{v.name}</option>
                 ))}
+                <option>{pickupType}</option>
                 <option>Help me choose</option>
               </select>
             </label>
@@ -230,9 +248,18 @@ export function Enquiry({
               Additional requirements
               <textarea
                 name="requirements"
+                placeholder={
+                  vehicle === pickupType
+                    ? "Include pickup and delivery areas, item sizes and number of cartons."
+                    : undefined
+                }
                 maxLength={1500}
                 rows={4}
-                defaultValue={service ? "Service requested: " + service : ""}
+                defaultValue={
+                  service && !pickupRequest
+                    ? "Service requested: " + service
+                    : ""
+                }
               />
             </label>
           </>

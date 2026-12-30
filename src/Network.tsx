@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { MapPin, Route } from "lucide-react";
 type MapData = typeof import("./india.json");
-import type { Company } from "./content";
+import { type Company, pickupService, isBengaluru } from "./content";
 import { Cities } from "./Enquiry";
 import { Eyebrow } from "./ui";
 
@@ -15,8 +15,11 @@ export function Network({ data }: { data: Company }) {
   const [from, setFrom] = useState(""),
     [to, setTo] = useState("");
   const other = selected === data.regions.length;
+  const localPickup = isBengaluru(from) && isBengaluru(to);
   const same =
-    from.trim() !== "" && from.trim().toLowerCase() === to.trim().toLowerCase();
+    !localPickup &&
+    from.trim() !== "" &&
+    from.trim().toLowerCase() === to.trim().toLowerCase();
   return (
     <section className="wrap pad">
       <div className="split network">
@@ -128,6 +131,9 @@ export function Network({ data }: { data: Company }) {
         </div>
       </div>
       <form className="panel route" action="/quote">
+        {localPickup && (
+          <input type="hidden" name="service" value={pickupService} />
+        )}
         <h2>
           <Route />
           Enquire about a route

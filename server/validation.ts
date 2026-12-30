@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { today } from "../src/content";
+import { today, pickupType, isBengaluru } from "../src/content";
 const field = (max = 100, min = 1) =>
   z
     .string()
@@ -51,8 +51,19 @@ export const enquiry = z
   .refine(
     (x) =>
       x.kind === "contact" ||
+      (x.container === pickupType && isBengaluru(x.pickup)) ||
       x.pickup.toLowerCase() !== x.destination.toLowerCase(),
     { message: "Choose two different cities.", path: ["destination"] },
+  )
+  .refine(
+    (x) =>
+      x.kind === "contact" ||
+      x.container !== pickupType ||
+      isBengaluru(x.pickup),
+    {
+      message: "Enter Bengaluru or Bangalore for this pickup service.",
+      path: ["pickup"],
+    },
   );
 export const company = z.strictObject({
   name: field(),

@@ -4,7 +4,13 @@ import { PGlite } from "@electric-sql/pglite";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { app } from "../server/site";
-import { pages, initial, today } from "../src/content";
+import {
+  pages,
+  initial,
+  today,
+  pickupType,
+  pickupService,
+} from "../src/content";
 import type { Store } from "../server/api";
 
 test("Public pages, quote validation, protected owner operations and storage", async () => {
@@ -114,8 +120,25 @@ test("Public pages, quote validation, protected owner operations and storage", a
     cookie = login.headers.get("set-cookie")!.split(";")[0];
     const dashboard = async () =>
       (await (await call("/api/admin/dashboard")).json()) as any;
+    const quote = await (
+      await call("/quote?service=" + encodeURIComponent(pickupService))
+    ).text();
+    assert.match(quote, /value="Bengaluru"/);
+    assert.match(quote, /selected="">Pickup Container/);
+    const local = {
+      ...data,
+      container: pickupType,
+      pickup: "Bengaluru",
+      destination: "Bengaluru",
+    };
+    assert.equal((await call("/api/enquiries", "POST", local)).status, 201);
+    assert.equal(
+      (await call("/api/enquiries", "POST", { ...local, pickup: "Mumbai" }))
+        .status,
+      400,
+    );
     const state = await dashboard();
-    assert.equal(state.rows.length, 2);
+    assert.equal(state.rows.length, 3);
     assert.equal(state.company.offices.at(-1).published, false);
     assert.equal(
       (

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { initial, statuses, type Company } from "../src/content";
+import { initial, pickupType, statuses, type Company } from "../src/content";
 import { company, enquiry } from "./validation";
 
 export type Store = {
@@ -88,6 +88,7 @@ api.post("/enquiries", async (c) => {
   if (
     value.kind === "quote" &&
     value.container !== "Help me choose" &&
+    value.container !== pickupType &&
     !(await readCompany(c.env)).vehicles.some((v) => v.name === value.container)
   )
     return c.json(

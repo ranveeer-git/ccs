@@ -1488,3 +1488,20 @@ select {
     transform: none !important;
   }
 }
+
+.pickup-feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin-top: 1.75rem;
+}
+.pickup-feature img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .pickup-feature {
+    grid-template-columns: 1fr;
+  }
+}

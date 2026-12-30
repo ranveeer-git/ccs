@@ -18,7 +18,7 @@ export const pages: Record<string, [string, string]> = {
   ],
   "/services": [
     "Our Services",
-    "Explore container transportation, interstate freight, dedicated fleets, commission agency and transport contracts across India.",
+    "Book pickup containers for packers and movers in Bangalore, interstate 32-foot trucks, transport contracts and commission agency services.",
   ],
   "/fleet": [
     "Our Fleet",
@@ -42,41 +42,31 @@ export const pages: Record<string, [string, string]> = {
   ],
   "/admin": ["Owner dashboard", "Manage Churu Container Service."],
 };
+export const pickupService = "Pickup Containers for Packers & Movers";
+export const pickupType = "Pickup Container – Bengaluru";
+export const isBengaluru = (city: string) =>
+  /^(bengaluru|bangalore)$/i.test(city.trim());
 export const services = [
   [
-    "Container Transportation",
+    "32-Foot Container Transportation",
     "orange",
-    "Move packaged goods in an enclosed truck from pickup to delivery.",
-    "Covered cargo space",
-    "Point-to-point transport",
+    "Move goods across India in our enclosed single-axle and multi-axle trucks. Book a vehicle for one load or regular dispatches.",
+    "Interstate transport",
+    "Dedicated fleet options",
   ],
   [
-    "Fleet Transportation",
-    "fleet",
-    "Plan vehicle availability around your dispatch schedule directly with a fleet owner.",
-    "Scheduled dispatches",
-    "Dedicated vehicle options",
+    pickupService,
+    "pickup",
+    "Packers and movers in Bengaluru (Bangalore) can book an enclosed pickup for packed furniture, cartons and household goods.",
+    "Local pickups in Bengaluru",
+    "Covered cargo space",
   ],
   [
     "Transport Contract Services",
-    "contract",
+    "fleet",
     "Agree on routes, shipment frequency and vehicle requirements for recurring loads.",
     "Repeat routes",
     "Agreed service terms",
-  ],
-  [
-    "32-Feet Container Services",
-    "blue",
-    "Use a 32-foot enclosed vehicle for bulky or high-volume consignments.",
-    "Room for bulky goods",
-    "Choice of axle configuration",
-  ],
-  [
-    "Interstate Freight Transportation",
-    "highway",
-    "Coordinate pickup and delivery across state borders with a single transport contact.",
-    "Interstate coordination",
-    "City-to-city bookings",
   ],
   [
     "Commission Agency Services",
@@ -84,13 +74,6 @@ export const services = [
     "Ask CCS to arrange a suitable carrier when a route needs additional transport capacity.",
     "Carrier coordination",
     "Flexible sourcing",
-  ],
-  [
-    "Single and Multi-Axle Container Services",
-    "fleet",
-    "Share your load dimensions and weight so the team can recommend a vehicle configuration.",
-    "Load-based selection",
-    "32-foot options",
   ],
 ];
 export const statuses = [
