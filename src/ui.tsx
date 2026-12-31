@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Menu,
   X,
@@ -11,6 +11,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Monitor,
+  Moon,
+  Sun,
+  ChevronDown,
 } from "lucide-react";
 import { nav, phone, wa, type Company } from "./content";
 
@@ -66,6 +70,41 @@ export function Logo({ name }: { name: string }) {
     </a>
   );
 }
+function ThemePicker() {
+  const [choice, setChoice] = useState("system");
+  useEffect(() => {
+    const sync = () =>
+      setChoice(document.documentElement.dataset.preference || "system");
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
+  const Icon = choice === "dark" ? Moon : choice === "white" ? Sun : Monitor;
+  return (
+    <label className="theme-picker" title="Choose theme">
+      <Icon size={19} aria-hidden="true" />
+      <span>Theme</span>
+      <select
+        aria-label="Theme"
+        value={choice}
+        onChange={(event) => {
+          const detail = event.target.value;
+          setChoice(detail);
+          window.dispatchEvent(new CustomEvent("ccs-theme", { detail }));
+        }}
+      >
+        <option value="system">System</option>
+        <option value="white">White</option>
+        <option value="dark">Dark</option>
+      </select>
+      <ChevronDown size={14} aria-hidden="true" />
+    </label>
+  );
+}
 export function Header({ data, path }: { data: Company; path: string }) {
   const [open, set] = useState(false);
   return (
@@ -86,10 +125,7 @@ export function Header({ data, path }: { data: Company; path: string }) {
               {title}
             </a>
           ))}
-          <a className="mobilecall" href={"tel:+91" + data.people[0].phone}>
-            <Phone />
-            {phone(data.people[0].phone)}
-          </a>
+          <ThemePicker />
         </nav>
         <div className="actions">
           <a
@@ -146,12 +182,9 @@ export function Footer({ data }: { data: Company }) {
             <a href="/contact">Contact Us</a>
           </div>
           <div>
-            <b>Call our team</b>
-            {data.people.map((p, i) => (
-              <a key={i} href={"tel:+91" + p.phone}>
-                {phone(p.phone)}
-              </a>
-            ))}
+            <b>Transport enquiries</b>
+            <a href="/quote">Get a Quote</a>
+            <a href="/contact#team">Call our team</a>
           </div>
         </div>
         <div className="copyright">
@@ -241,7 +274,13 @@ export function Controls({
     </div>
   );
 }
-export function OfficeCards({ data }: { data: Company }) {
+export function OfficeCards({
+  data,
+  showMainNumber = false,
+}: {
+  data: Company;
+  showMainNumber?: boolean;
+}) {
   return (
     <div className="office-directory">
       {data.offices.map((o, i) => {
@@ -287,15 +326,22 @@ export function OfficeCards({ data }: { data: Company }) {
                   {c.name && c.name !== o.contacts[j - 1]?.name && (
                     <strong>{c.name}</strong>
                   )}
-                  <a
-                    href={"tel:+91" + c.phone}
-                    aria-label={
-                      "Call " + (c.name || o.city) + " " + phone(c.phone)
-                    }
-                  >
-                    <Phone size={16} />
-                    {phone(c.phone)}
-                  </a>
+                  {!showMainNumber && c.phone === data.people[0].phone ? (
+                    <a href="/contact#team">
+                      <Phone size={16} />
+                      Contact {o.city}
+                    </a>
+                  ) : (
+                    <a
+                      href={"tel:+91" + c.phone}
+                      aria-label={
+                        "Call " + (c.name || o.city) + " " + phone(c.phone)
+                      }
+                    >
+                      <Phone size={16} />
+                      {phone(c.phone)}
+                    </a>
+                  )}
                 </div>
               ))}
               {!o.contacts.length && (

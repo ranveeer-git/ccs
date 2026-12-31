@@ -284,19 +284,32 @@ function Home({ data }: { data: Company }) {
     </>
   );
 }
-function ContactInfo({ data }: { data: Company }) {
+function ContactInfo({
+  data,
+  showNumbers = false,
+}: {
+  data: Company;
+  showNumbers?: boolean;
+}) {
   return (
-    <aside className="panel phones">
+    <aside className="panel phones" id="team">
       <h2>Speak with our team</h2>
-      {data.people.map((p, i) => (
-        <div key={i}>
-          {p.name}
-          <a href={"tel:+91" + p.phone}>
-            <Phone size={18} />
-            {phone(p.phone)}
-          </a>
-        </div>
-      ))}
+      {showNumbers ? (
+        data.people.map((p, i) => (
+          <div key={i}>
+            {p.name}
+            <a href={"tel:+91" + p.phone}>
+              <Phone size={18} />
+              {phone(p.phone)}
+            </a>
+          </div>
+        ))
+      ) : (
+        <a href="/contact#team">
+          <Phone size={18} />
+          View contact numbers
+        </a>
+      )}
       {data.email && (
         <a href={"mailto:" + data.email}>
           <Mail />
@@ -387,10 +400,6 @@ export function App({
                     />
                   </div>
                 </div>
-                <p className="caption">
-                  The red and white side-view photographs come from the CCS
-                  fleet poster. Other original website visuals are illustrative.
-                </p>
                 {data.gallery.length > 0 && (
                   <a className="btn borderbtn" href="/gallery">
                     View Fleet Gallery
@@ -420,10 +429,10 @@ export function App({
               <section className="wrap pad">
                 <div className="formwrap">
                   <Enquiry data={data} search={search} contact />
-                  <ContactInfo data={data} />
+                  <ContactInfo data={data} showNumbers />
                 </div>
                 <h2 className="mt-16 mb-7">Office locations</h2>
-                <OfficeCards data={data} />
+                <OfficeCards data={data} showMainNumber />
               </section>
             )}
             {path === "/admin" && <Admin />}

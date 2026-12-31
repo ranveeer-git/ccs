@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import sharp from "sharp";
 import { app } from "../server/site";
 import {
@@ -13,6 +14,42 @@ import {
   pickupService,
   previewImage,
 } from "../src/content";
+
+test("System follows appearance changes and manual choices persist", () => {
+  const script = readFileSync("public/theme.js", "utf8");
+  const dataset: Record<string, string> = {};
+  let stored: string | undefined;
+  const handlers: Record<string, (e?: { detail: string }) => void> = {};
+  const addEventListener = (key: string, fn: (typeof handlers)[string]) => {
+    handlers[key] = fn;
+  };
+  const system = { matches: true, addEventListener };
+  const load = () =>
+    runInNewContext(script, {
+      document: { documentElement: { dataset } },
+      window: { matchMedia: () => system, addEventListener },
+      localStorage: {
+        getItem: () => stored,
+        setItem: (_: string, value: string) => {
+          stored = value;
+        },
+      },
+    });
+  load();
+  assert.equal(dataset.theme, "dark");
+  system.matches = false;
+  handlers.change();
+  assert.equal(dataset.theme, "white");
+  handlers["ccs-theme"]({ detail: "dark" });
+  load();
+  assert.equal(dataset.theme, "dark");
+  handlers["ccs-theme"]({ detail: "white" });
+  system.matches = true;
+  handlers.change();
+  assert.equal(dataset.theme, "white");
+  handlers["ccs-theme"]({ detail: "system" });
+  assert.equal(dataset.theme, "dark");
+});
 import type { Store } from "../server/api";
 
 test("Public pages, quote validation, protected owner operations and storage", async () => {
@@ -84,7 +121,22 @@ test("Public pages, quote validation, protected owner operations and storage", a
         for (const pin of ["462046", "712311", "390009"])
           assert.match(body, new RegExp('destination=[^"]*' + pin));
       }
-      if (pages[path]) assert.match(body, /<title>/);
+      if (pages[path]) {
+        assert.match(body, /<title>/);
+        assert.match(body, /<script src="\/theme.js"/);
+        assert.match(body, /<select aria-label="Theme"/);
+        assert.doesNotMatch(
+          body.match(/<nav[\s\S]*?<\/nav>/)?.[0] || "",
+          /tel:|82693/,
+        );
+        if (path === "/contact") assert.match(body, /\+91 82693 02004/);
+        else assert.doesNotMatch(body, /\+91 82693 02004/);
+        if (path === "/fleet")
+          assert.doesNotMatch(
+            body,
+            /side-view photographs|original website visuals/,
+          );
+      }
     }
     assert.equal((await call("/missing")).status, 404);
     const gallery = await (await call("/gallery")).text();
