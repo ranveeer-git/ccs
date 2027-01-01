@@ -12,6 +12,7 @@ import {
   today,
   pickupType,
   pickupService,
+  truckSizes,
   previewImage,
 } from "../src/content";
 
@@ -150,7 +151,7 @@ test("Public pages, quote validation, protected owner operations and storage", a
         if (path !== "/")
           assert.ok(graph.some((n) => n["@type"] === "BreadcrumbList"));
         if (path === "/services")
-          assert.equal(graph.filter((n) => n["@type"] === "Service").length, 4);
+          assert.equal(graph.filter((n) => n["@type"] === "Service").length, 6);
         if (path === "/network") assert.match(title, /Bengaluru–Ahmedabad/);
       }
       if (path === "/admin") {
@@ -182,7 +183,12 @@ test("Public pages, quote validation, protected owner operations and storage", a
           assert.match(body, new RegExp('destination=[^"]*' + pin));
         for (const [city, coordinates, name, phone] of [
           ["Indore", "22.7724444,75.9063333", "Ravinder", "8269842004"],
-          ["Bengaluru", "12.8659444,77.6774167", "Dinesh Sangwan", "9351622444"],
+          [
+            "Bengaluru",
+            "12.8659444,77.6774167",
+            "Dinesh Sangwan",
+            "9351622444",
+          ],
         ]) {
           const card = body
             .split("<h3>" + city + "</h3>")[1]
@@ -237,6 +243,32 @@ test("Public pages, quote validation, protected owner operations and storage", a
     assert.match(quoteHead, /rel="canonical" href="http:\/\/localhost\/quote"/);
     assert.doesNotMatch(quoteHead, /pickup=Bengaluru/);
     const network = await (await call("/network")).text();
+    const services = await (await call("/services")).text();
+    const fleet = await (await call("/fleet")).text();
+    for (const { feet, name } of truckSizes) {
+      const href = "/quote?vehicle=" + encodeURIComponent(name);
+      for (const page of [services, fleet]) {
+        assert.ok(page.includes(href), String(feet));
+      }
+      assert.ok(
+        (await (await call(href)).text()).includes(
+          '<option selected="">' + name,
+        ),
+      );
+    }
+    for (const [from, to] of [
+      ["Bhopal", "West Bengal"],
+      ["West Bengal", "Bhopal"],
+    ]) {
+      const href =
+        "/quote?" + new URLSearchParams({ pickup: from, destination: to });
+      for (const page of [network, services])
+        assert.ok(page.includes(href.replace("&", "&amp;")));
+      const form = await (await call(href)).text();
+      assert.match(form, /in West Bengal/);
+      assert.match(form, /value="Bhopal"/);
+      assert.doesNotMatch(form, /<input[^>]*value="West Bengal"/);
+    }
     assert.match(network, /Daily service in both directions/);
     assert.match(network, />West Bengal<\/button>/);
     for (const [pickup, destination] of [
@@ -291,7 +323,7 @@ test("Public pages, quote validation, protected owner operations and storage", a
       email: "",
       pickup: "Indore",
       destination: "Delhi",
-      container: initial.vehicles[0].name,
+      container: "22-Foot Truck",
       cargo: "Books",
       weight: "520",
       date: today(),
@@ -426,7 +458,15 @@ test("Public pages, quote validation, protected owner operations and storage", a
     );
     assert.match(home, /alt="Fleet upload test"/);
     state.company.gallery.shift();
-    state.company.dailyRoute.published = false;
+    state.company.dailyRoutes[0].published = false;
+    assert.equal(
+      (await call("/api/admin/company", "PUT", state.company)).status,
+      200,
+    );
+    const single = await (await call("/services")).text();
+    assert.match(single, /From West Bengal/);
+    assert.doesNotMatch(single, /From Ahmedabad/);
+    state.company.dailyRoutes[1].published = false;
     assert.equal(
       (await call("/api/admin/company", "PUT", state.company)).status,
       200,
@@ -447,7 +487,7 @@ test("Public pages, quote validation, protected owner operations and storage", a
     );
     const legacy = {
       ...initial,
-      dailyRoute: undefined,
+      dailyRoutes: undefined,
       regions: initial.regions.filter((r) => r.name !== "West Bengal"),
       gallery: undefined,
       email: "",

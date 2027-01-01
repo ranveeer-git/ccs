@@ -1048,19 +1048,87 @@ select {
   text-underline-offset: 0.2em;
   text-decoration-color: var(--orange);
 }
+.route-list,
+.truck-guide {
+  margin-bottom: clamp(2.5rem, 5vw, 5rem);
+}
+.truck-guide > p {
+  max-width: 75ch;
+  margin: 1rem 0 1.6rem;
+}
+.size-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+.size-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: clamp(1rem, 1.5vw, 1.55rem);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.size-option svg {
+  width: min(100%, 145px);
+}
+.size-option p {
+  margin: 0;
+  font-size: 1rem;
+}
+.size-option .textlink {
+  margin-top: auto;
+}
+.size-option:hover,
+.size-option:focus-visible {
+  border-color: var(--orange);
+  box-shadow: 0 8px 24px #0c24421a;
+}
+@media (max-width: 1000px) {
+  .size-options {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .size-option {
+    grid-column: span 2;
+  }
+  .size-option:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 650px) {
+  .size-options {
+    display: flex;
+    flex-direction: column;
+  }
+  .size-option {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .size-option svg {
+    grid-area: 1 / 2;
+    width: 100px;
+  }
+  .size-option p,
+  .size-option .textlink {
+    grid-column: 1 / -1;
+  }
+}
 .daily-route {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.25rem;
+  flex-direction: column;
   padding: clamp(1.25rem, 2.5vw, 2.25rem);
-  margin-bottom: clamp(2rem, 3.5vw, 3.5rem);
   background: var(--light);
 }
-.daily-route .eyebrow {
-  margin-bottom: 0.5rem;
-  letter-spacing: 0.08em;
+.daily-route .actions {
+  margin-top: auto;
+  gap: 0.8rem;
+  padding-top: 1.25rem;
+}
+.daily-route h2 span {
+  color: var(--orange);
 }
 .daily-route h2 {
   font-size: clamp(1.55rem, 2.25vw, 2.1rem);
@@ -1070,7 +1138,8 @@ select {
   margin: 0.5rem 0 0;
 }
 .daily-route .btn {
-  flex: 1 1 auto;
+  flex: 1 1 12rem;
+  padding-inline: 0.8rem;
   overflow-wrap: anywhere;
 }
 @media (max-width: 650px) {

@@ -1,7 +1,13 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { initial, pickupType, statuses, type Company } from "../src/content";
+import {
+  initial,
+  pickupType,
+  statuses,
+  truckSizes,
+  type Company,
+} from "../src/content";
 import { company, enquiry } from "./validation";
 
 export type Store = {
@@ -17,7 +23,9 @@ export type Env = { Bindings: Store };
 type LegacyOffice = Omit<Company["offices"][number], "contacts" | "email"> & {
   phone: string;
 };
-function upgradeProfile(saved: Company) {
+function upgradeProfile(
+  saved: Company & { dailyRoute?: Company["dailyRoutes"][number] },
+) {
   saved.gallery ??= initial.gallery;
   // Apply the supplied branch pins to earlier profiles, preserving owner edits.
   for (const office of saved.offices) {
@@ -34,14 +42,22 @@ function upgradeProfile(saved: Company) {
     );
     if (branch) office.coordinates = branch.coordinates;
   }
-  if (!saved.dailyRoute) {
-    saved.dailyRoute = initial.dailyRoute;
+  if (!saved.dailyRoutes && !saved.dailyRoute) {
     const bengal = initial.regions.find((r) => r.name === "West Bengal")!;
     if (
       saved.regions.length < 50 &&
       !saved.regions.some((r) => r.name.trim().toLowerCase() === "west bengal")
     )
       saved.regions.push(bengal);
+  }
+  saved.dailyRoutes ??= [
+    saved.dailyRoute ?? initial.dailyRoutes[0],
+    initial.dailyRoutes[1],
+  ];
+  delete saved.dailyRoute;
+  for (const vehicle of saved.vehicles) {
+    if (vehicle.name === "32-Feet Container Truck")
+      vehicle.name = "32-Foot Container Truck";
   }
   if (saved.offices.every((o) => Array.isArray(o.contacts))) return saved;
   const offices = (saved.offices as unknown as LegacyOffice[]).map((old) => {
@@ -140,6 +156,7 @@ api.post("/enquiries", async (c) => {
     value.kind === "quote" &&
     value.container !== "Help me choose" &&
     value.container !== pickupType &&
+    !truckSizes.some((size) => size.name === value.container) &&
     !(await readCompany(c.env)).vehicles.some((v) => v.name === value.container)
   )
     return c.json(

@@ -1,5 +1,6 @@
 import {
   pages,
+  dailySummary,
   services,
   pickupService,
   previewImage,
@@ -10,13 +11,12 @@ export const json = (value: unknown) =>
   JSON.stringify(value).replaceAll("<", "\\u003c");
 
 function copy(path: string, data: Company) {
-  const { first, second, published } = data.dailyRoute;
+  const daily = dailySummary(data);
   const cities = data.offices.map((o) => o.city).join(", ");
-  const daily = published && first.length + second.length < 60;
   switch (path) {
     case "/":
       return [
-        "32-Foot Container Transport in India",
+        "19 to 32 ft Truck & Container Transport in India",
         "Book single-axle and multi-axle container trucks across India with " +
           data.name +
           ". Get a quote for one shipment or a regular transport contract.",
@@ -29,12 +29,13 @@ function copy(path: string, data: Company) {
     case "/services":
       return [
         "Container Transport & Contracts",
-        "Arrange interstate container transport, dedicated vehicles or a freight contract. CCS also provides pickup containers for packers and movers in Bengaluru.",
+        "Book 19, 20, 22, 24 or 32 ft trucks for interstate freight. " +
+          (daily || "Ask about dedicated vehicles and transport contracts."),
       ];
     case "/fleet":
       return [
-        "32-Foot Single & Multi-Axle Trucks",
-        "Compare enclosed 32-foot trucks for cartons, furniture and industrial cargo. Explore single-axle, multi-axle and dedicated vehicles and request a quote.",
+        "19, 20, 22, 24 & 32 ft Trucks",
+        "Compare truck lengths for cartons, furniture and industrial cargo. Explore 32 ft single-axle and multi-axle containers and request a quote.",
       ];
     case "/gallery":
       return [
@@ -46,12 +47,12 @@ function copy(path: string, data: Company) {
     case "/network":
       return daily
         ? [
-            first + "–" + second + " Daily Freight",
-            "Daily container trucks run from " +
-              first +
-              " to " +
-              second +
-              " and back. Choose a pickup city for a quote or check other routes across India.",
+            data.dailyRoutes
+              .filter((r) => r.published)
+              .map((r) => r.first + "–" + r.second)
+              .join(" & ") + " Daily Freight",
+            daily +
+              " Choose a pickup city for a quote or check other routes across India.",
           ]
         : [
             "Container Transport Routes Across India",
@@ -179,7 +180,6 @@ export function SearchHead({
     "/fleet": "CollectionPage",
     "/services": "CollectionPage",
   };
-  const { first, second, published } = data.dailyRoute;
   const graph: object[] = [
     {
       ...org,
@@ -242,14 +242,15 @@ export function SearchHead({
         image: origin + "/images/" + src + ".webp",
         areaServed: name === pickupService ? "Bengaluru, Karnataka" : "India",
       });
-  if (path === "/network" && published)
-    graph.push({
-      "@type": "Service",
-      name: "Daily container transport between " + first + " and " + second,
-      provider: org,
-      areaServed: [first, second],
-      url,
-    });
+  if (path === "/network" || path === "/services")
+    for (const { first, second } of data.dailyRoutes.filter((r) => r.published))
+      graph.push({
+        "@type": "Service",
+        name: "Daily container transport between " + first + " and " + second,
+        provider: org,
+        areaServed: [first, second],
+        url,
+      });
   return (
     <>
       <title>{title}</title>

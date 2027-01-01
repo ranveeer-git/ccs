@@ -5,28 +5,36 @@ import { type Company, pickupService, isBengaluru } from "./content";
 import { Cities } from "./Enquiry";
 import { Eyebrow, Quote } from "./ui";
 
-export function DailyRoute({ route }: { route: Company["dailyRoute"] }) {
-  const { first, second, published } = route;
-  if (!published) return null;
+export function DailyRoutes({ data }: { data: Company }) {
+  const routes = data.dailyRoutes.filter((r) => r.published);
+  if (!routes.length) return null;
   return (
-    <section className="daily-route panel" aria-label="Daily container service">
-      <div>
-        <Eyebrow>Daily service in both directions</Eyebrow>
-        <h2>
-          {first} and {second}
-        </h2>
-        <p>Choose where to load your container to get a quote.</p>
-      </div>
-      <div className="actions">
-        {[
-          [first, second],
-          [second, first],
-        ].map(([pickup, destination]) => (
-          <Quote
-            key={pickup}
-            label={"From " + pickup}
-            params={{ pickup, destination }}
-          />
+    <section className="route-list" aria-label="Daily container service">
+      <Eyebrow>Daily service in both directions</Eyebrow>
+      <div className="pairs">
+        {routes.map(({ first, second }, i) => (
+          <article key={i} className="daily-route panel">
+            <h2>
+              {first} <span aria-label="to and from">↔</span> {second}
+            </h2>
+            <p>
+              {[first, second].includes("West Bengal")
+                ? "Choose where your load starts, then enter the West Bengal city, such as Kolkata or Dankuni."
+                : "Choose your pickup city to get a quote for the outbound or return trip."}
+            </p>
+            <div className="actions">
+              {[
+                [first, second],
+                [second, first],
+              ].map(([pickup, destination]) => (
+                <Quote
+                  key={pickup}
+                  label={"From " + pickup}
+                  params={{ pickup, destination }}
+                />
+              ))}
+            </div>
+          </article>
         ))}
       </div>
     </section>
@@ -50,7 +58,7 @@ export function Network({ data }: { data: Company }) {
     from.trim().toLowerCase() === to.trim().toLowerCase();
   return (
     <section className="wrap pad">
-      <DailyRoute route={data.dailyRoute} />
+      <DailyRoutes data={data} />
       <div className="split">
         <div className="map">
           <svg

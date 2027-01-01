@@ -17,7 +17,15 @@ import {
   MapPin,
   Mail,
 } from "lucide-react";
-import { pickupService, services, phone, type Company, pages } from "./content";
+import {
+  dailySummary,
+  truckSizes,
+  pickupService,
+  services,
+  phone,
+  type Company,
+  pages,
+} from "./content";
 import {
   Header,
   Footer,
@@ -31,7 +39,7 @@ import {
   CTA,
 } from "./ui";
 import { Enquiry } from "./Enquiry";
-import { DailyRoute, Network } from "./Network";
+import { DailyRoutes, Network } from "./Network";
 import { Admin } from "./Admin";
 import { Gallery } from "./Gallery";
 
@@ -42,7 +50,7 @@ const descriptions = [
   "Interstate highway winding through green hills",
 ];
 const features = [
-  [Container, "32-Foot Containers", "Single & multi-axle"],
+  [Container, "19 to 32 ft Trucks", "Five truck lengths"],
   [MapPinned, "Pan-India Coverage", "Interstate transport"],
   [Truck, "Fleet Owners", "Dedicated vehicles"],
   [Handshake, "Transport Contracts", "Long-term partnerships"],
@@ -162,6 +170,55 @@ function ServiceCards({ home = false }: { home?: boolean }) {
     </div>
   );
 }
+function TruckGuide() {
+  return (
+    <section className="truck-guide">
+      <Eyebrow>Fleet sizes</Eyebrow>
+      <h2>Choose a truck for your load</h2>
+      <p>
+        Compare typical loads by truck length. Share the total weight, number of
+        packages and largest item dimensions so we can confirm the fit and
+        permitted payload.
+      </p>
+      <div className="size-options">
+        {truckSizes.map(({ feet, cargo, name }) => (
+          <a
+            className="panel size-option"
+            key={feet}
+            href={"/quote?vehicle=" + encodeURIComponent(name)}
+          >
+            <svg viewBox="0 0 146 44" aria-hidden="true" fill="currentColor">
+              <path d="M2 32V20L8 9H25V32H2Z" />
+              <path d="M6 20L11 12H20V20Z" fill="var(--surface)" />
+              <rect
+                x="28"
+                y="2"
+                width={feet * 3.5}
+                height="27"
+                rx="2"
+                fill="var(--orange)"
+              />
+              <rect x="18" y="30" width={feet * 3.5 + 10} height="4" />
+              {[14, feet * 3.5 + 13].map((x) => (
+                <circle
+                  key={x}
+                  cx={x}
+                  cy="35"
+                  r="6"
+                  stroke="var(--surface)"
+                  strokeWidth="2"
+                />
+              ))}
+            </svg>
+            <h3>{feet} ft</h3>
+            <p>{cargo}</p>
+            <span className="textlink">Get a Quote</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
 function BookingQuestions() {
   return (
     <section className="booking-questions">
@@ -212,10 +269,9 @@ function About({ data, home = false }: { data: Company; home?: boolean }) {
         <Eyebrow>About CCS</Eyebrow>
         <h2>Fleet owners in Mandideep, Madhya Pradesh</h2>
         <p>{data.about}</p>
-        {!home && data.dailyRoute.published && (
+        {!home && dailySummary(data) && (
           <p>
-            We run container trucks daily between {data.dailyRoute.first} and{" "}
-            {data.dailyRoute.second} in both directions.{" "}
+            {dailySummary(data)}{" "}
             <a className="textlink" href="/network">
               See container routes across India
             </a>
@@ -280,7 +336,7 @@ function Home({ data }: { data: Company }) {
         <div className="sectionhead">
           <div>
             <Eyebrow>Our services</Eyebrow>
-            <h2>32-foot container transport</h2>
+            <h2>Truck and container transport</h2>
           </div>
           <a href="/services" className="btn borderbtn">
             View All Services
@@ -317,9 +373,8 @@ function Home({ data }: { data: Company }) {
           <Eyebrow>Service network</Eyebrow>
           <h2>Transport across India</h2>
           <p>
-            {data.dailyRoute.published
-              ? `Daily container service runs both ways between ${data.dailyRoute.first} and ${data.dailyRoute.second}.`
-              : "Explore our service regions and enquire about a route between two cities."}
+            {dailySummary(data) ||
+              "Explore our service regions and enquire about a route between two cities."}
           </p>
           <a className="btn primary" href="/network">
             <MapPinned />
@@ -425,7 +480,8 @@ export function App({
             )}
             {path === "/services" && (
               <section className="wrap pad">
-                <DailyRoute route={data.dailyRoute} />
+                <DailyRoutes data={data} />
+                <TruckGuide />
                 <h2 className="sr-only">Freight and pickup services</h2>
                 <ServiceCards />
                 <BookingQuestions />
@@ -434,12 +490,8 @@ export function App({
             {path === "/gallery" && <Gallery photos={data.gallery} />}
             {path === "/fleet" && (
               <section className="wrap pad">
-                <p className="lead">
-                  Compare 32-foot single-axle and multi-axle container trucks
-                  for your cargo. Confirm dimensions and permissible payload
-                  with our team before booking.
-                </p>
-                <h2 className="sr-only">Compare container truck types</h2>
+                <TruckGuide />
+                <h2 className="sectionhead">32 ft container options</h2>
                 <div className="pairs">
                   {data.vehicles.map((v, i) => (
                     <Vehicle key={i} v={v} />

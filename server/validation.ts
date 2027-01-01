@@ -79,12 +79,17 @@ const coordinates = z
   }, "Enter latitude and longitude in decimal degrees, separated by a comma.")
   .transform((value) => value.replace(/\s/g, ""));
 export const company = z.strictObject({
-  dailyRoute: z
-    .object({ first: city, second: city, published: z.boolean() })
-    .refine(
-      ({ first, second }) => first.toLowerCase() !== second.toLowerCase(),
-      "Choose two different cities for daily service.",
-    ),
+  dailyRoutes: z
+    .array(
+      z
+        .object({ first: city, second: city, published: z.boolean() })
+        .refine(
+          ({ first, second }) => first.toLowerCase() !== second.toLowerCase(),
+          "Choose two different locations for daily service.",
+        ),
+    )
+    .min(1)
+    .max(10),
   gallery: z
     .array(
       z.strictObject({

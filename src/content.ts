@@ -23,7 +23,7 @@ export const pages: Record<string, string> = {
   "/": "Home",
   "/about": "About Us",
   "/services": "Container Transport Services",
-  "/fleet": "Our Container Trucks",
+  "/fleet": "Our Truck Fleet",
   "/gallery": "Fleet Gallery",
   "/network": "Service Network",
   "/offices": "Our Offices",
@@ -33,15 +33,29 @@ export const pages: Record<string, string> = {
 };
 export const pickupService = "Pickup Containers for Packers & Movers";
 export const pickupType = "Pickup Container – Bengaluru";
+export const truckSizes = [
+  { feet: 19, cargo: "Cartons, retail stock and smaller household moves" },
+  { feet: 20, cargo: "Packed appliances, office equipment and boxed goods" },
+  { feet: 22, cargo: "Furniture, textiles and mixed loads of cartons" },
+  {
+    feet: 24,
+    cargo: "Palletised goods, larger furniture and factory supplies",
+  },
+  { feet: 32, cargo: "Bulky consignments and high-volume interstate loads" },
+].map(({ feet, cargo }) => ({
+  feet,
+  cargo,
+  name: feet === 32 ? "32-Foot Container Truck" : feet + "-Foot Truck",
+}));
 export const isBengaluru = (city: string) =>
   /^(bengaluru|bangalore)$/i.test(city.trim());
 export const services = [
   [
-    "32-Foot Container Transportation",
+    "Truck & Container Transportation",
     "orange",
-    "Move goods across India in our enclosed single-axle and multi-axle trucks. Book a vehicle for one load or regular dispatches.",
-    "Interstate transport",
-    "Dedicated fleet options",
+    "Choose a 19, 20, 22, 24 or 32 ft truck for a single shipment or regular dispatches across India.",
+    "32 ft single-axle and multi-axle containers",
+    "Dedicated trucks for scheduled loads",
   ],
   [
     pickupService,
@@ -150,7 +164,7 @@ export const initial = {
   gallery: fleetPhotos as GalleryPhoto[],
   name: "Churu Container Service",
   intro:
-    "Churu Container Service provides dependable container transportation and fleet services across India. We specialize in 32-feet container vehicles and transportation contracts for businesses of all sizes.",
+    "Churu Container Service moves goods across India in 19, 20, 22, 24 and 32 ft trucks. We specialise in 32 ft single-axle and multi-axle containers for individual shipments and regular transport contracts.",
   about:
     "Based in Mandideep, Madhya Pradesh, Churu Container Service owns and operates container trucks for businesses across India. Our team also arranges transport contracts and works as a commission agent to match freight with available vehicles.",
   mission:
@@ -165,7 +179,10 @@ export const initial = {
     { name: "Mangilal Swami", phone: "8962932004" },
   ],
   offices,
-  dailyRoute: { first: "Bengaluru", second: "Ahmedabad", published: true },
+  dailyRoutes: [
+    { first: "Bengaluru", second: "Ahmedabad", published: true },
+    { first: "Bhopal", second: "West Bengal", published: true },
+  ],
   regions: [
     {
       name: "Madhya Pradesh",
@@ -210,7 +227,7 @@ export const initial = {
       ],
     },
     {
-      name: "32-Feet Container Truck",
+      name: "32-Foot Container Truck",
       type: "Enclosed container",
       length: "32 feet",
       cargo: "Furniture, appliances and other high-volume goods",
@@ -223,6 +240,16 @@ export const initial = {
   ],
 };
 export type Company = typeof initial;
+export function dailySummary(data: Company) {
+  const routes = data.dailyRoutes
+    .filter((r) => r.published)
+    .map((r) => r.first + "–" + r.second);
+  return routes.length
+    ? "Daily service in both directions on the " +
+        routes.join(" and ") +
+        (routes.length === 1 ? " route." : " routes.")
+    : "";
+}
 export const phone = (value: string) =>
   "+91 " + value.slice(0, 5) + " " + value.slice(5);
 export const wa = (n: string, msg: string) =>

@@ -8,6 +8,7 @@ import {
   services,
   pickupService,
   pickupType,
+  truckSizes,
 } from "./content";
 import { WhatsApp } from "./ui";
 
@@ -36,6 +37,12 @@ export function Enquiry({
   search: string;
 }) {
   const params = new URLSearchParams(search);
+  const vehicles = [
+    ...new Set([
+      ...truckSizes.map((s) => s.name),
+      ...data.vehicles.map((v) => v.name),
+    ]),
+  ];
   const service = services.find((s) => s[0] === params.get("service"))?.[0];
   const pickupRequest =
     service === pickupService || params.get("vehicle") === pickupType;
@@ -184,23 +191,41 @@ export function Enquiry({
         ) : (
           <>
             <Cities data={data} />
-            {["pickup", "destination"].map((k) => (
-              <label key={k}>
-                {labels[k]} *
-                <input
-                  name={k}
-                  required
-                  minLength={2}
-                  maxLength={90}
-                  list="cities"
-                  defaultValue={
-                    params.get(k)?.slice(0, 90) ||
-                    (pickupRequest && k === "pickup" ? "Bengaluru" : "")
-                  }
-                  placeholder="Select or type city"
-                />
-              </label>
-            ))}
+            {["pickup", "destination"].map((k) => {
+              const place = params.get(k)?.slice(0, 90);
+              const region = data.regions.find((r) => r.name === place);
+              return (
+                <label key={k}>
+                  {labels[k]}
+                  {region && " in " + region.name} *
+                  <input
+                    name={k}
+                    required
+                    minLength={2}
+                    maxLength={90}
+                    list={region ? k + "-cities" : "cities"}
+                    defaultValue={
+                      region
+                        ? ""
+                        : place ||
+                          (pickupRequest && k === "pickup" ? "Bengaluru" : "")
+                    }
+                    placeholder={
+                      region
+                        ? "e.g. " + region.cities.split(",")[0]
+                        : "Select or type city"
+                    }
+                  />
+                  {region && (
+                    <datalist id={k + "-cities"}>
+                      {region.cities.split(",").map((city) => (
+                        <option key={city} value={city.trim()} />
+                      ))}
+                    </datalist>
+                  )}
+                </label>
+              );
+            })}
             <label>
               Cargo type *
               <input
@@ -212,7 +237,7 @@ export function Enquiry({
               />
             </label>
             <label>
-              Container type *
+              Truck or container type *
               <select
                 name="container"
                 required
@@ -220,10 +245,10 @@ export function Enquiry({
                 onChange={(e) => setVehicle(e.target.value)}
               >
                 <option value="" disabled>
-                  Select container
+                  Select a truck or container
                 </option>
-                {data.vehicles.map((v, i) => (
-                  <option key={i}>{v.name}</option>
+                {vehicles.map((name) => (
+                  <option key={name}>{name}</option>
                 ))}
                 <option>{pickupType}</option>
                 <option>Help me choose</option>

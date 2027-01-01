@@ -327,31 +327,35 @@ export function Admin() {
         )}
         {tab === "Regions" && (
           <>
-            <div className="panel editor">
-              <h3>Daily service in both directions</h3>
-              <div className="adminfields">
-                {input(
-                  "First city",
-                  data.dailyRoute.first,
-                  (d, v) => (d.dailyRoute.first = v),
-                )}
-                {input(
-                  "Second city",
-                  data.dailyRoute.second,
-                  (d, v) => (d.dailyRoute.second = v),
-                )}
+            {data.dailyRoutes.map((route, i) => (
+              <div key={i} className="panel editor">
+                <h3>Daily service in both directions</h3>
+                <div className="adminfields">
+                  {input(
+                    "First city or state",
+                    route.first,
+                    (d, v) => (d.dailyRoutes[i].first = v),
+                  )}
+                  {input(
+                    "Second city or state",
+                    route.second,
+                    (d, v) => (d.dailyRoutes[i].second = v),
+                  )}
+                </div>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={route.published}
+                    onChange={(e) =>
+                      change(
+                        (d) => (d.dailyRoutes[i].published = e.target.checked),
+                      )
+                    }
+                  />{" "}
+                  Show this daily service on the website
+                </label>
               </div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={data.dailyRoute.published}
-                  onChange={(e) =>
-                    change((d) => (d.dailyRoute.published = e.target.checked))
-                  }
-                />{" "}
-                Show daily service on the website
-              </label>
-            </div>
+            ))}
             <p>
               Use a state name or Delhi NCR to highlight a region on the map.
               Separate city suggestions with commas.
