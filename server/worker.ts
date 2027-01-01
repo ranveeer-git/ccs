@@ -1,6 +1,6 @@
 import { app } from "./site";
-declare const OWNER_DIGEST: string;
 interface WorkerEnv {
+  ADMIN_KEY_SHA256?: string;
   DB: {
     prepare: (sql: string) => {
       all: () => Promise<{ results: Record<string, unknown>[] }>;
@@ -29,7 +29,7 @@ export default {
       return env.ASSETS.fetch(request);
     return app.fetch(request, {
       identity: request.headers.get("oai-authenticated-user-id") || "",
-      digest: OWNER_DIGEST,
+      digest: env.ADMIN_KEY_SHA256 || "",
       ip: request.headers.get("cf-connecting-ip") || "private",
       async query(sql, args = []) {
         const statement = env.DB.prepare(sql.replace(/\$(\d+)/g, "?$1"));

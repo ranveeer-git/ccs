@@ -21,7 +21,7 @@ To update /gallery, open /admin, sign in, select Gallery and choose one or more 
 
 Keep the high-entropy key in `.data/owner-key.txt` private. The server checks its SHA-256 digest, rate limits sign-in, and stores expiring sessions with HTTP-only, same-site cookies. Hosted admin access also requires a signed-in Sites identity. Every protected request checks server-side authorization. Sign out when finished. Never include .data or .env when sharing the project.
 
-To rotate, move both owner-key.txt and owner-digest out of .data into secure storage, run `pnpm run admin:setup`, restart Node and rebuild and redeploy any hosted copy. Existing session identifiers depend on the digest. A Node deployment can instead set ADMIN_KEY_SHA256 with a strong random key's hex digest. This key must never be an ordinary human password.
+For a new random local key, move both owner-key.txt and owner-digest out of .data into secure storage, run `pnpm run admin:setup` and restart Node. A custom key can use just .data/owner-digest. Node also accepts ADMIN_KEY_SHA256, which takes precedence over the local file. Changing the digest invalidates existing sessions.
 
 ## Before going public
 
@@ -34,7 +34,7 @@ To rotate, move both owner-key.txt and owner-digest out of .data into secure sto
 
 Use DATABASE_URL for a PostgreSQL server. When omitted, the Node app uses embedded PostgreSQL through PGlite in .data/postgres for a single local instance. On startup it applies the idempotent schema in drizzle/0000_ccs.sql. Node uploads live in .data/images. Use persistent volumes, protected backups, TLS, restricted database credentials and a retention policy before accepting real customer data. Configure HOST and PORT as needed. Use a TLS-terminating proxy that preserves the original host and protocol and rate limits clients individually.
 
-The Sites Worker deploys dist/server/index.js plus dist/client, with DB and BUCKET bindings and the SQL migration. Its database, uploads and sessions are separate from Node. The build embeds only the owner key digest into the server bundle. A fresh checkout needs admin setup before a hosted build. Never commit the plaintext key.
+The Sites Worker deploys dist/server/index.js plus dist/client, with DB and BUCKET bindings and the SQL migration. Its database, uploads and sessions are separate from Node. Set the Sites production secret ADMIN_KEY_SHA256 to the lowercase SHA-256 hex digest of the exact owner key (without a trailing newline). Redeploy after changing it. Hosted owner login is disabled if this secret is absent. Never commit the key or its digest.
 
 ## Source guide
 
