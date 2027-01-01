@@ -120,6 +120,31 @@ test("Public pages, quote validation, protected owner operations and storage", a
         assert.equal((body.match(/<h3>Dankuni<\/h3>/g) || []).length, 1);
         for (const pin of ["462046", "712311", "390009"])
           assert.match(body, new RegExp('destination=[^"]*' + pin));
+        for (const [city, coordinates] of [
+          ["Indore", "22.7724444,75.9063333"],
+          ["Bengaluru", "12.8659444,77.6774167"],
+        ]) {
+          const card = body
+            .split("<h3>" + city + "</h3>")[1]
+            .split("</article>")[0];
+          assert.ok(
+            card.includes(
+              "https://www.google.com/maps/dir/?api=1&amp;destination=" +
+                encodeURIComponent(coordinates),
+            ),
+          );
+          assert.ok(card.includes("Get Directions to " + city + " Office"));
+          const [latitude, longitude] = coordinates.split(",").map(Number);
+          assert.ok(
+            body.includes(
+              JSON.stringify({
+                "@type": "GeoCoordinates",
+                latitude,
+                longitude,
+              }),
+            ),
+          );
+        }
       }
       if (pages[path]) {
         assert.match(body, /<title>/);
@@ -259,6 +284,12 @@ test("Public pages, quote validation, protected owner operations and storage", a
     const state = await dashboard();
     assert.equal(state.rows.length, 3);
     assert.equal(state.company.offices.length, 5);
+    const invalidPin = structuredClone(state.company);
+    invalidPin.offices[1].coordinates = "91,181";
+    assert.equal(
+      (await call("/api/admin/company", "PUT", invalidPin)).status,
+      400,
+    );
     state.company.offices.find(
       (o: { city: string }) => o.city === "Dankuni",
     ).published = false;
@@ -371,6 +402,19 @@ test("Public pages, quote validation, protected owner operations and storage", a
     assert.match(migratedNetwork, /Daily service in both directions/);
     assert.match(migratedNetwork, />West Bengal<\/button>/);
     assert.match(updated, /Custom street/);
+    assert.match(updated, /destination=22\.7724444%2C75\.9063333/);
+    assert.doesNotMatch(updated, /12\.8659444/);
+    const profile = (await dashboard()).company;
+    assert.equal(profile.offices[1].coordinates, "12.8659444,77.6774167");
+    profile.offices[0].coordinates = "";
+    assert.equal(
+      (await call("/api/admin/company", "PUT", profile)).status,
+      200,
+    );
+    assert.match(
+      await (await call("/offices")).text(),
+      /destination=Custom%20street/,
+    );
     assert.match(updated, /tel:\+918269842004/);
     assert.match(updated, /mailto:churutrailerservice@gmail\.com/);
     assert.match(updated, /712311/);

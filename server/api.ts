@@ -19,6 +19,21 @@ type LegacyOffice = Omit<Company["offices"][number], "contacts" | "email"> & {
 };
 function upgradeProfile(saved: Company) {
   saved.gallery ??= initial.gallery;
+  // Apply the supplied branch pins to earlier profiles, preserving owner edits.
+  for (const office of saved.offices) {
+    if (office.coordinates !== undefined) continue;
+    const city = office.city
+      .trim()
+      .toLowerCase()
+      .replace(/^bangalore$/, "bengaluru");
+    const branch = initial.offices.find(
+      (o) =>
+        o.coordinates &&
+        o.city.toLowerCase() === city &&
+        o.state.toLowerCase() === office.state.trim().toLowerCase(),
+    );
+    if (branch) office.coordinates = branch.coordinates;
+  }
   if (!saved.dailyRoute) {
     saved.dailyRoute = initial.dailyRoute;
     const bengal = initial.regions.find((r) => r.name === "West Bengal")!;

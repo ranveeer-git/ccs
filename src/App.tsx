@@ -422,8 +422,8 @@ export function App({
             {path === "/offices" && (
               <section className="wrap pad">
                 <p className="lead">
-                  For an exact meeting point, call before visiting. Directions
-                  are city-level where a street address is unavailable.
+                  Choose an office to get directions in Google Maps or call the
+                  local team before your visit.
                 </p>
                 <OfficeCards data={data} />
               </section>

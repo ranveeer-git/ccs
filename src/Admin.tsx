@@ -384,7 +384,8 @@ export function Admin() {
             <p>
               Verify contact details before publishing. Add one entry per phone
               number. The head office uses the company email unless you provide
-              another address.
+              another address. Map coordinates take priority over the street
+              address for directions. Leave them blank to use the address.
             </p>
             {data.offices.map((o, i) => (
               <div className="panel editor" key={i}>
@@ -403,6 +404,11 @@ export function Admin() {
                         (d, v) => (d.offices[i][k] = v),
                         k === "address",
                       ),
+                  )}
+                  {input(
+                    "Map coordinates (latitude, longitude)",
+                    o.coordinates ?? "",
+                    (d, v) => (d.offices[i].coordinates = v),
                   )}
                 </div>
                 {o.contacts.map((contact, j) => (
@@ -456,6 +462,7 @@ export function Admin() {
                     state: "",
                     type: "Branch Office",
                     address: "",
+                    coordinates: "",
                     email: "",
                     contacts: [],
                     published: false,

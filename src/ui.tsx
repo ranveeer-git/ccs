@@ -286,15 +286,17 @@ export function OfficeCards({
       {data.offices.map((o, i) => {
         const head = o.type === "Head Office";
         const email = o.email || (head ? data.email : "");
-        const destination = [
-          o.address,
-          ...[o.city, o.state].filter(
-            (part) => !o.address.toLowerCase().includes(part.toLowerCase()),
-          ),
-          "India",
-        ]
-          .filter(Boolean)
-          .join(", ");
+        const destination =
+          o.coordinates ||
+          [
+            o.address,
+            ...[o.city, o.state].filter(
+              (part) => !o.address.toLowerCase().includes(part.toLowerCase()),
+            ),
+            "India",
+          ]
+            .filter(Boolean)
+            .join(", ");
         return (
           <article
             key={i}
@@ -317,7 +319,11 @@ export function OfficeCards({
                 }
               >
                 <Navigation size={16} />
-                {o.address ? "Get Directions" : "Get Directions to " + o.city}
+                {o.coordinates
+                  ? "Get Directions to " + o.city + " Office"
+                  : o.address
+                    ? "Get Directions"
+                    : "Get Directions to " + o.city}
               </a>
             </div>
             <div className="office-contacts">

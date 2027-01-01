@@ -64,6 +64,13 @@ app.get("*", async (c) => {
     location: data.offices.map((o) => ({
       "@type": "Place",
       name: o.type + " · " + o.city,
+      geo: o.coordinates
+        ? {
+            "@type": "GeoCoordinates",
+            latitude: Number(o.coordinates.split(",")[0]),
+            longitude: Number(o.coordinates.split(",")[1]),
+          }
+        : undefined,
       telephone: o.contacts.map((c) => "+91" + c.phone),
       email: o.email || (o.type === "Head Office" ? data.email : undefined),
       address: {

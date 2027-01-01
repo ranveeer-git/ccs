@@ -67,6 +67,17 @@ export const enquiry = z
   );
 const uploadedPhoto = z.string().regex(/^\/media\/[a-f0-9-]{36}$/);
 const includedPhotos = new Set(initial.gallery.map((photo) => photo.src));
+const coordinates = z
+  .string()
+  .trim()
+  .max(50)
+  .refine((value) => {
+    if (!value) return true;
+    if (!/^-?\d+(?:\.\d+)?,\s*-?\d+(?:\.\d+)?$/.test(value)) return false;
+    const [latitude, longitude] = value.split(",").map(Number);
+    return Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+  }, "Enter latitude and longitude in decimal degrees, separated by a comma.")
+  .transform((value) => value.replace(/\s/g, ""));
 export const company = z.strictObject({
   dailyRoute: z
     .object({ first: city, second: city, published: z.boolean() })
@@ -107,6 +118,7 @@ export const company = z.strictObject({
         contacts: z.array(z.object({ name: field(100, 0), phone })).max(15),
         email,
         address: field(450, 0),
+        coordinates: coordinates.optional(),
         published: z.boolean(),
       }),
     )

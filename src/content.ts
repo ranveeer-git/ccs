@@ -104,6 +104,7 @@ export type Office = {
   state: string;
   type: string;
   address: string;
+  coordinates?: string;
   contacts: { name: string; phone: string }[];
   email: string;
   published: boolean;
@@ -127,6 +128,7 @@ const offices: Office[] = [
   {
     city: "Indore",
     state: "Madhya Pradesh",
+    coordinates: "22.7724444,75.9063333",
     type: "Branch Office",
     address: "",
     contacts: [{ name: "", phone: "8269842004" }],
@@ -136,6 +138,7 @@ const offices: Office[] = [
   {
     city: "Bengaluru",
     state: "Karnataka",
+    coordinates: "12.8659444,77.6774167",
     type: "Branch Office",
     address: "",
     contacts: [{ name: "", phone: "8233032004" }],
