@@ -1,5 +1,6 @@
 import { app } from "./site";
 interface WorkerEnv {
+  AUTH_MODE?: string;
   ADMIN_KEY_SHA256?: string;
   DB: {
     prepare: (sql: string) => {
@@ -28,8 +29,12 @@ export default {
     )
       return env.ASSETS.fetch(request);
     return app.fetch(request, {
-      identity: request.headers.get("oai-authenticated-user-id") || "",
-      digest: env.ADMIN_KEY_SHA256 || "",
+      // Standalone sessions are bound to the random cookie and owner digest.
+      // Only the Sites runtime supplies a trusted visitor identity.
+      identity: env.AUTH_MODE === "owner-key"
+        ? "cloudflare-owner"
+        : request.headers.get("oai-authenticated-user-id") || "",
+      digest: env.ADMIN_KEY_SHA256?.trim() || "",
       ip: request.headers.get("cf-connecting-ip") || "private",
       async query(sql, args = []) {
         const statement = env.DB.prepare(sql.replace(/\$(\d+)/g, "?$1"));

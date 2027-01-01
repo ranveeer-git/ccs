@@ -1,0 +1,36 @@
+name: Deploy CCS to Cloudflare
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ccs-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.CCS_D1_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm run build
+      - name: Apply D1 migrations and deploy Worker with static assets
+        env:
+          CCS_D1_ID: ${{ vars.CCS_D1_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          [[ "$CCS_D1_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || exit 1
+          sed -i "s/00000000-0000-0000-0000-000000000000/$CCS_D1_ID/" wrangler.jsonc
+          npx --yes wrangler@4.177.0 d1 migrations apply DB --remote
+          npx --yes wrangler@4.177.0 deploy
