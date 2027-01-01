@@ -42,7 +42,7 @@ export const pages: Record<string, [string, string]> = {
   ],
   "/network": [
     "Service Network",
-    "Check pickup and destination options across Madhya Pradesh, Gujarat, Delhi NCR, Karnataka and other regions in India.",
+    "Explore container routes across Karnataka, Gujarat, Madhya Pradesh, West Bengal and other regions in India.",
   ],
   "/offices": [
     "Our Offices",
@@ -186,6 +186,7 @@ export const initial = {
     { name: "Mangilal Swami", phone: "8962932004" },
   ],
   offices,
+  dailyRoute: { first: "Bengaluru", second: "Ahmedabad", published: true },
   regions: [
     {
       name: "Madhya Pradesh",
@@ -201,6 +202,7 @@ export const initial = {
       cities: "New Delhi, Delhi, Ghaziabad, Noida, Gurugram",
     },
     { name: "Karnataka", cities: "Bengaluru, Mysuru, Hubballi" },
+    { name: "West Bengal", cities: "Kolkata, Dankuni" },
   ],
   vehicles: [
     {

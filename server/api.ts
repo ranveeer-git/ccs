@@ -19,6 +19,15 @@ type LegacyOffice = Omit<Company["offices"][number], "contacts" | "email"> & {
 };
 function upgradeProfile(saved: Company) {
   saved.gallery ??= initial.gallery;
+  if (!saved.dailyRoute) {
+    saved.dailyRoute = initial.dailyRoute;
+    const bengal = initial.regions.find((r) => r.name === "West Bengal")!;
+    if (
+      saved.regions.length < 50 &&
+      !saved.regions.some((r) => r.name.trim().toLowerCase() === "west bengal")
+    )
+      saved.regions.push(bengal);
+  }
   if (saved.offices.every((o) => Array.isArray(o.contacts))) return saved;
   const offices = (saved.offices as unknown as LegacyOffice[]).map((old) => {
     const match = initial.offices.find((o) => o.city === old.city);

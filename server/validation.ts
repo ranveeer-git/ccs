@@ -68,6 +68,12 @@ export const enquiry = z
 const uploadedPhoto = z.string().regex(/^\/media\/[a-f0-9-]{36}$/);
 const includedPhotos = new Set(initial.gallery.map((photo) => photo.src));
 export const company = z.strictObject({
+  dailyRoute: z
+    .object({ first: city, second: city, published: z.boolean() })
+    .refine(
+      ({ first, second }) => first.toLowerCase() !== second.toLowerCase(),
+      "Choose two different cities for daily service.",
+    ),
   gallery: z
     .array(
       z.strictObject({

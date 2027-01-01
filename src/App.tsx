@@ -31,7 +31,7 @@ import {
   CTA,
 } from "./ui";
 import { Enquiry } from "./Enquiry";
-import { Network } from "./Network";
+import { DailyRoute, Network } from "./Network";
 import { Admin } from "./Admin";
 import { Gallery } from "./Gallery";
 
@@ -163,6 +163,15 @@ function About({ data, home = false }: { data: Company; home?: boolean }) {
         <Eyebrow>About CCS</Eyebrow>
         <h2>Fleet owners based in Madhya Pradesh</h2>
         <p>{data.about}</p>
+        {!home && data.dailyRoute.published && (
+          <p>
+            We run container trucks daily between {data.dailyRoute.first} and{" "}
+            {data.dailyRoute.second} in both directions.{" "}
+            <a className="textlink" href="/network">
+              View route options
+            </a>
+          </p>
+        )}
         {home ? (
           <a href="/about" className="btn navy">
             About Us
@@ -259,8 +268,9 @@ function Home({ data }: { data: Company }) {
           <Eyebrow>Service network</Eyebrow>
           <h2>Transport across India</h2>
           <p>
-            Explore our service regions and enquire about a route between two
-            cities.
+            {data.dailyRoute.published
+              ? `Daily container service runs both ways between ${data.dailyRoute.first} and ${data.dailyRoute.second}.`
+              : "Explore our service regions and enquire about a route between two cities."}
           </p>
           <a className="btn primary" href="/network">
             <MapPinned />
@@ -366,6 +376,7 @@ export function App({
             )}
             {path === "/services" && (
               <section className="wrap pad">
+                <DailyRoute route={data.dailyRoute} />
                 <ServiceCards />
               </section>
             )}

@@ -3,7 +3,35 @@ import { MapPin, Route } from "lucide-react";
 type MapData = typeof import("./india.json");
 import { type Company, pickupService, isBengaluru } from "./content";
 import { Cities } from "./Enquiry";
-import { Eyebrow } from "./ui";
+import { Eyebrow, Quote } from "./ui";
+
+export function DailyRoute({ route }: { route: Company["dailyRoute"] }) {
+  const { first, second, published } = route;
+  if (!published) return null;
+  return (
+    <section className="daily-route panel" aria-label="Daily container service">
+      <div>
+        <Eyebrow>Daily service in both directions</Eyebrow>
+        <h2>
+          {first} and {second}
+        </h2>
+        <p>Choose your pickup city to get a quote.</p>
+      </div>
+      <div className="actions">
+        {[
+          [first, second],
+          [second, first],
+        ].map(([pickup, destination]) => (
+          <Quote
+            key={pickup}
+            label={"From " + pickup}
+            params={{ pickup, destination }}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export function Network({ data }: { data: Company }) {
   const [selected, set] = useState(0);
@@ -22,6 +50,7 @@ export function Network({ data }: { data: Company }) {
     from.trim().toLowerCase() === to.trim().toLowerCase();
   return (
     <section className="wrap pad">
+      <DailyRoute route={data.dailyRoute} />
       <div className="split network">
         <div className="map">
           <svg

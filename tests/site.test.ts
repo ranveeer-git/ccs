@@ -139,6 +139,23 @@ test("Public pages, quote validation, protected owner operations and storage", a
       }
     }
     assert.equal((await call("/missing")).status, 404);
+    const network = await (await call("/network")).text();
+    assert.match(network, /Daily service in both directions/);
+    assert.match(network, />West Bengal<\/button>/);
+    for (const [pickup, destination] of [
+      ["Bengaluru", "Ahmedabad"],
+      ["Ahmedabad", "Bengaluru"],
+    ]) {
+      const href = "/quote?pickup=" + pickup + "&destination=" + destination;
+      assert.ok(network.includes(href.replace("&", "&amp;")));
+      const form = await (await call(href)).text();
+      for (const [name, city] of Object.entries({ pickup, destination })) {
+        assert.match(
+          form,
+          new RegExp('<input[^>]*name="' + name + '"[^>]*value="' + city + '"'),
+        );
+      }
+    }
     const gallery = await (await call("/gallery")).text();
     assert.equal((gallery.match(/class="photo-tile"/g) || []).length, 12);
     assert.equal(
@@ -297,6 +314,7 @@ test("Public pages, quote validation, protected owner operations and storage", a
     );
     assert.match(home, /alt="Fleet upload test"/);
     state.company.gallery.shift();
+    state.company.dailyRoute.published = false;
     assert.equal(
       (await call("/api/admin/company", "PUT", state.company)).status,
       200,
@@ -306,9 +324,15 @@ test("Public pages, quote validation, protected owner operations and storage", a
       /Fleet upload test/,
     );
     assert.match(home, /New verified introduction/);
-    assert.doesNotMatch(home, /Dankuni/);
+    assert.doesNotMatch(home, /<h3>Dankuni<\/h3>|Golden Key Apartment/);
+    assert.doesNotMatch(
+      await (await call("/network")).text(),
+      /Daily service in both directions/,
+    );
     const legacy = {
       ...initial,
+      dailyRoute: undefined,
+      regions: initial.regions.filter((r) => r.name !== "West Bengal"),
       gallery: undefined,
       email: "",
       offices: [
@@ -343,6 +367,9 @@ test("Public pages, quote validation, protected owner operations and storage", a
       JSON.stringify(legacy),
     ]);
     const updated = await (await call("/offices")).text();
+    const migratedNetwork = await (await call("/network")).text();
+    assert.match(migratedNetwork, /Daily service in both directions/);
+    assert.match(migratedNetwork, />West Bengal<\/button>/);
     assert.match(updated, /Custom street/);
     assert.match(updated, /tel:\+918269842004/);
     assert.match(updated, /mailto:churutrailerservice@gmail\.com/);
