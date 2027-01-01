@@ -93,10 +93,70 @@ test("Public pages, quote validation, protected owner operations and storage", a
       env,
     );
   try {
+    const titles = new Set<string>(),
+      descriptions = new Set<string>();
+    const publicPages = Object.keys(pages).filter((p) => p !== "/admin");
+    const xml = await (await call("/sitemap.xml")).text();
+    assert.equal(xml.match(/<loc>/g)?.length, publicPages.length);
+    assert.doesNotMatch(xml, /\/admin|\/api\/|\?pickup=/);
+    for (const photo of initial.gallery)
+      assert.ok(
+        xml.includes(
+          "<image:loc>http://localhost" + photo.src + "</image:loc>",
+        ),
+      );
+    assert.match(
+      await (await call("/robots.txt")).text(),
+      /Sitemap: http:\/\/localhost\/sitemap.xml/,
+    );
     for (const path of [...Object.keys(pages), "/robots.txt", "/sitemap.xml"]) {
       const res = await call(path);
       assert.equal(res.status, 200, path);
       const body = await res.text();
+      if (publicPages.includes(path)) {
+        const canonical = "http://localhost" + path;
+        assert.ok(xml.includes("<loc>" + canonical + "</loc>"));
+        assert.ok(body.includes('rel="canonical" href="' + canonical + '"'));
+        assert.ok(
+          body.includes('property="og:url" content="' + canonical + '"'),
+        );
+        assert.match(body, /property="og:image" content="http:\/\/localhost\//);
+        assert.match(body, /name="twitter:card" content="summary_large_image"/);
+        assert.match(body, /name="robots" content="index, follow/);
+        assert.equal(body.match(/<h1>/g)?.length, 1);
+        const title = body.match(/<title>([^<]+)<\/title>/)?.[1];
+        const description = body.match(
+          /name="description" content="([^"]+)"/,
+        )?.[1];
+        assert.ok(title && description && description.length > 70, path);
+        assert.ok(!titles.has(title) && !descriptions.has(description), path);
+        titles.add(title);
+        descriptions.add(description);
+        const markup = body.match(
+          /<script type="application\/ld\+json">(.+?)<\/script>/,
+        )?.[1];
+        assert.ok(markup);
+        const graph: Record<string, unknown>[] = JSON.parse(markup)["@graph"];
+        assert.ok(
+          graph.some(
+            (n) => n["@id"] === canonical + "#page" && n.url === canonical,
+          ),
+        );
+        assert.ok(
+          graph.some(
+            (n) => n["@type"] === "Organization" && n.name === initial.name,
+          ),
+        );
+        if (path !== "/")
+          assert.ok(graph.some((n) => n["@type"] === "BreadcrumbList"));
+        if (path === "/services")
+          assert.equal(graph.filter((n) => n["@type"] === "Service").length, 4);
+        if (path === "/network") assert.match(title, /Bengaluru–Ahmedabad/);
+      }
+      if (path === "/admin") {
+        assert.match(res.headers.get("x-robots-tag") ?? "", /noindex/);
+        assert.doesNotMatch(body, /rel="canonical"|application\/ld\+json/);
+      }
       if (["/offices", "/contact", "/"].includes(path)) {
         for (const number of [
           "8962932004",
@@ -163,7 +223,17 @@ test("Public pages, quote validation, protected owner operations and storage", a
           );
       }
     }
-    assert.equal((await call("/missing")).status, 404);
+    const missing = await call("/missing");
+    assert.equal(missing.status, 404);
+    assert.match(missing.headers.get("x-robots-tag") ?? "", /noindex/);
+    const redirect = await call("/quote/?pickup=Bengaluru");
+    assert.equal(redirect.status, 301);
+    assert.equal(redirect.headers.get("location"), "/quote?pickup=Bengaluru");
+    const quoteHead = (
+      await (await call("/quote?pickup=Bengaluru&destination=Ahmedabad")).text()
+    ).split("</head>")[0];
+    assert.match(quoteHead, /rel="canonical" href="http:\/\/localhost\/quote"/);
+    assert.doesNotMatch(quoteHead, /pickup=Bengaluru/);
     const network = await (await call("/network")).text();
     assert.match(network, /Daily service in both directions/);
     assert.match(network, />West Bengal<\/button>/);
@@ -338,6 +408,15 @@ test("Public pages, quote validation, protected owner operations and storage", a
       200,
     );
     const home = await (await call("/")).text();
+    assert.ok(
+      (await (await call("/sitemap.xml")).text()).includes(
+        "<image:loc>http://localhost" + url + "</image:loc>",
+      ),
+    );
+    assert.doesNotMatch(
+      (await (await call("/offices")).text()).split("</head>")[0],
+      /Dankuni/,
+    );
     assert.equal((await dashboard()).company.gallery[0].src, url);
     assert.match(
       await (await call("/gallery")).text(),
@@ -359,6 +438,10 @@ test("Public pages, quote validation, protected owner operations and storage", a
     assert.doesNotMatch(
       await (await call("/network")).text(),
       /Daily service in both directions/,
+    );
+    assert.doesNotMatch(
+      (await (await call("/network")).text()).split("</head>")[0],
+      /Bengaluru–Ahmedabad|Daily container/,
     );
     const legacy = {
       ...initial,

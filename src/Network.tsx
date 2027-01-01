@@ -15,7 +15,7 @@ export function DailyRoute({ route }: { route: Company["dailyRoute"] }) {
         <h2>
           {first} and {second}
         </h2>
-        <p>Choose your pickup city to get a quote.</p>
+        <p>Choose where to load your container to get a quote.</p>
       </div>
       <div className="actions">
         {[

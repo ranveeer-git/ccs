@@ -42,7 +42,7 @@ const descriptions = [
   "Interstate highway winding through green hills",
 ];
 const features = [
-  [Container, "32-Feet Containers", "Single & multi-axle"],
+  [Container, "32-Foot Containers", "Single & multi-axle"],
   [MapPinned, "Pan-India Coverage", "Interstate transport"],
   [Truck, "Fleet Owners", "Dedicated vehicles"],
   [Handshake, "Transport Contracts", "Long-term partnerships"],
@@ -126,7 +126,20 @@ function ServiceCards({ home = false }: { home?: boolean }) {
           return (
             <article key={title} className="panel service">
               <div className="servicepic">
-                <img loading="lazy" src={"/images/" + image + ".webp"} alt="" />
+                <img
+                  loading="lazy"
+                  src={"/images/" + image + ".webp"}
+                  alt={
+                    {
+                      orange:
+                        "Ashok Leyland truck with an enclosed orange CCS container",
+                      pickup:
+                        "Movers loading a compact container truck in Bengaluru",
+                      fleet: "CCS container trucks lined up at a loading yard",
+                      contract: "Transport staff reviewing freight paperwork",
+                    }[image] ?? title
+                  }
+                />
                 <span>
                   <Icon />
                 </span>
@@ -137,6 +150,7 @@ function ServiceCards({ home = false }: { home?: boolean }) {
                 {!home && <Benefits values={values} />}
                 <a
                   className="textlink"
+                  aria-label={"Enquire about " + title}
                   href={"/quote?service=" + encodeURIComponent(title)}
                 >
                   Enquire Now
@@ -148,6 +162,43 @@ function ServiceCards({ home = false }: { home?: boolean }) {
     </div>
   );
 }
+function BookingQuestions() {
+  return (
+    <section className="booking-questions">
+      <h2>Planning a container shipment</h2>
+      <details>
+        <summary>Which 32-foot container truck should I choose?</summary>
+        <p>
+          A single-axle truck can suit cartons and other light, bulky goods. For
+          dense industrial loads, ask about a multi-axle truck. Compare our{" "}
+          <a href="/fleet">container truck options</a> and share the total
+          weight and dimensions of the largest item so the team can confirm the
+          payload.
+        </p>
+      </details>
+      <details>
+        <summary>Can packers and movers book a pickup in Bengaluru?</summary>
+        <p>
+          Yes. For a local move, include both neighbourhoods, the carton count
+          and the size of any furniture or appliances in your{" "}
+          <a href={"/quote?service=" + encodeURIComponent(pickupService)}>
+            Bengaluru pickup enquiry
+          </a>
+          .
+        </p>
+      </details>
+      <details>
+        <summary>How do I arrange regular interstate dispatches?</summary>
+        <p>
+          Check the <a href="/network">service network</a> for your route. Send
+          the pickup and delivery cities, typical load, dispatch frequency and
+          preferred dates to our <a href="/contact">transport team</a> to
+          discuss a contract.
+        </p>
+      </details>
+    </section>
+  );
+}
 function About({ data, home = false }: { data: Company; home?: boolean }) {
   return (
     <section className="wrap pad split">
@@ -155,18 +206,18 @@ function About({ data, home = false }: { data: Company; home?: boolean }) {
         className="aboutpic"
         src="/images/fleet.webp"
         alt="Illustration of container trucks at a dispatch yard"
-        loading="lazy"
+        loading={home ? "lazy" : "eager"}
       />
       <div>
         <Eyebrow>About CCS</Eyebrow>
-        <h2>Fleet owners based in Madhya Pradesh</h2>
+        <h2>Fleet owners in Mandideep, Madhya Pradesh</h2>
         <p>{data.about}</p>
         {!home && data.dailyRoute.published && (
           <p>
             We run container trucks daily between {data.dailyRoute.first} and{" "}
             {data.dailyRoute.second} in both directions.{" "}
             <a className="textlink" href="/network">
-              View route options
+              See container routes across India
             </a>
           </p>
         )}
@@ -229,7 +280,7 @@ function Home({ data }: { data: Company }) {
         <div className="sectionhead">
           <div>
             <Eyebrow>Our services</Eyebrow>
-            <h2>Container & fleet services</h2>
+            <h2>32-foot container transport</h2>
           </div>
           <a href="/services" className="btn borderbtn">
             View All Services
@@ -363,7 +414,7 @@ export function App({
             >
               <div className="wrap">
                 <Eyebrow>{data.name}</Eyebrow>
-                <h1>{page[0]}</h1>
+                <h1>{page}</h1>
               </div>
             </div>
             {path === "/about" && (
@@ -375,16 +426,20 @@ export function App({
             {path === "/services" && (
               <section className="wrap pad">
                 <DailyRoute route={data.dailyRoute} />
+                <h2 className="sr-only">Freight and pickup services</h2>
                 <ServiceCards />
+                <BookingQuestions />
               </section>
             )}
             {path === "/gallery" && <Gallery photos={data.gallery} />}
             {path === "/fleet" && (
               <section className="wrap pad">
                 <p className="lead">
-                  Compare vehicle options for your load. Confirm dimensions and
-                  permissible payload with our team before booking.
+                  Compare 32-foot single-axle and multi-axle container trucks
+                  for your cargo. Confirm dimensions and permissible payload
+                  with our team before booking.
                 </p>
+                <h2 className="sr-only">Compare container truck types</h2>
                 <div className="pairs">
                   {data.vehicles.map((v, i) => (
                     <Vehicle key={i} v={v} />
@@ -423,6 +478,7 @@ export function App({
                   Choose an office to get directions in Google Maps or call the
                   local team before your visit.
                 </p>
+                <h2 className="sr-only">Office addresses and directions</h2>
                 <OfficeCards data={data} />
               </section>
             )}

@@ -38,7 +38,7 @@ The Sites Worker deploys dist/server/index.js plus dist/client, with DB and BUCK
 
 ## Source guide
 
-- src/content.ts holds default public data and SEO copy. Owner edits override defaults through the database.
+- src/content.ts holds default public data and page headings. Owner edits override defaults through the database.
 - src/App.tsx, ui.tsx, Network.tsx, Enquiry.tsx and Admin.tsx contain the routes and reusable components.
-- server/site.tsx handles SSR, structured data, sitemap and robots. server/api.ts and validation.ts handle authorization, storage and input constraints.
+- server/site.tsx handles server rendering, redirects and robots rules. server/seo.tsx builds canonical links, metadata, structured data and the image sitemap from public records. server/api.ts and validation.ts handle authorization, storage and input constraints.
 - server/node.ts and server/worker.ts adapt the same application to each runtime.

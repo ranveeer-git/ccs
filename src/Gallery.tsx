@@ -29,6 +29,13 @@ export function Gallery({
   }
   return (
     <section className="wrap pad" aria-label="Fleet photographs">
+      {!preview && (
+        <p className="lead">
+          See Churu Container Service trucks in the yard and on the road.
+          Compare <a href="/fleet">single-axle and multi-axle trucks</a> for
+          your next shipment.
+        </p>
+      )}
       {preview && (
         <div className="sectionhead">
           <div>

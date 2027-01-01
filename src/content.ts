@@ -19,44 +19,17 @@ export const nav = {
   "/offices": "Offices",
   "/contact": "Contact",
 };
-export const pages: Record<string, [string, string]> = {
-  "/gallery": [
-    "Fleet Gallery",
-    "Browse photographs of Churu Container Service trucks, container bodies and decorated cabs on Indian roads and in the yard.",
-  ],
-  "/": [
-    "Container Transport Across India",
-    "Book 32-foot single and multi-axle container trucks, dedicated fleet services and freight contracts with Churu Container Service.",
-  ],
-  "/about": [
-    "About Us",
-    "Meet the fleet owners and transport contractors behind Churu Container Service in Mandideep, Madhya Pradesh.",
-  ],
-  "/services": [
-    "Our Services",
-    "Book pickup containers for packers and movers in Bangalore, interstate 32-foot trucks, transport contracts and commission agency services.",
-  ],
-  "/fleet": [
-    "Our Fleet",
-    "Compare 32-foot single and multi-axle container trucks and enquire about a dedicated vehicle for your cargo.",
-  ],
-  "/network": [
-    "Service Network",
-    "Explore container routes across Karnataka, Gujarat, Madhya Pradesh, West Bengal and other regions in India.",
-  ],
-  "/offices": [
-    "Our Offices",
-    "Contact Churu Container Service in Mandideep, Indore, Bengaluru and Dankuni, or reach the Churu Trailer Service team in Vadodara.",
-  ],
-  "/quote": [
-    "Get a Transport Quote",
-    "Request a quote for container transport in India. Tell us your route, cargo weight and pickup date.",
-  ],
-  "/contact": [
-    "Contact Us",
-    "Contact Churu Container Service by phone, WhatsApp or online enquiry for freight and fleet bookings.",
-  ],
-  "/admin": ["Owner dashboard", "Manage Churu Container Service."],
+export const pages: Record<string, string> = {
+  "/": "Home",
+  "/about": "About Us",
+  "/services": "Container Transport Services",
+  "/fleet": "Our Container Trucks",
+  "/gallery": "Fleet Gallery",
+  "/network": "Service Network",
+  "/offices": "Our Offices",
+  "/quote": "Get a Transport Quote",
+  "/contact": "Contact Us",
+  "/admin": "Owner dashboard",
 };
 export const pickupService = "Pickup Containers for Packers & Movers";
 export const pickupType = "Pickup Container – Bengaluru";

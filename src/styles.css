@@ -1018,6 +1018,36 @@ select {
   color: #008950;
   margin-bottom: 1rem;
 }
+.booking-questions {
+  margin-top: clamp(3rem, 5vw, 5rem);
+}
+.booking-questions h2 {
+  margin-bottom: 1.6rem;
+}
+.booking-questions details {
+  border-bottom: 1px solid var(--line);
+}
+.booking-questions summary {
+  cursor: pointer;
+  padding-block: 1.2rem;
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+.booking-questions summary::marker {
+  color: var(--orange);
+}
+.booking-questions p {
+  max-width: 75ch;
+  margin-top: 0;
+}
+.booking-questions a,
+.lead a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--orange);
+}
 .daily-route {
   display: flex;
   flex-wrap: wrap;

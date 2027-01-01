@@ -385,7 +385,11 @@ export function Vehicle({
           loading="lazy"
           src={img}
           alt={
-            img.includes("poster") ? "CCS truck from company poster" : v.name
+            img === "/images/poster-red.webp"
+              ? "Red Churu Container Service truck in side view"
+              : img === "/images/poster-white.webp"
+                ? "White CCS container truck with a blue cab"
+                : v.name
           }
         />
         {v.images.length > 1 && (
