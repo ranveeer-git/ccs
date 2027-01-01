@@ -11,9 +11,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Monitor,
-  Moon,
-  Sun,
   ChevronDown,
 } from "lucide-react";
 import { nav, phone, wa, type Company } from "./content";
@@ -72,37 +69,78 @@ function Logo({ name }: { name: string }) {
 }
 function ThemePicker() {
   const [choice, setChoice] = useState("system");
+  const [dark, setDark] = useState(false);
   useEffect(() => {
-    const sync = () =>
-      setChoice(document.documentElement.dataset.preference || "system");
-    sync();
-    window.addEventListener("storage", sync);
-    window.addEventListener("pageshow", sync);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("pageshow", sync);
+    const root = document.documentElement;
+    const sync = () => {
+      setChoice(root.dataset.preference || "system");
+      setDark(root.dataset.theme === "dark");
     };
+    const observer = new MutationObserver(sync);
+    observer.observe(root, {
+      attributeFilter: ["data-theme", "data-preference"],
+    });
+    sync();
+    return () => observer.disconnect();
   }, []);
-  const Icon = choice === "dark" ? Moon : choice === "white" ? Sun : Monitor;
+  function choose(detail: string) {
+    window.dispatchEvent(new CustomEvent("ccs-theme", { detail }));
+  }
+  const label = dark ? "Switch to white theme" : "Switch to dark theme";
   return (
-    <label className="theme-picker" title="Choose theme">
-      <Icon size={19} aria-hidden="true" />
-      <span>Theme</span>
-      <select
-        aria-label="Theme"
-        value={choice}
-        onChange={(event) => {
-          const detail = event.target.value;
-          setChoice(detail);
-          window.dispatchEvent(new CustomEvent("ccs-theme", { detail }));
-        }}
+    <div className="theme-picker">
+      <button
+        type="button"
+        className="theme-button"
+        aria-label={label}
+        title={label}
+        aria-pressed={dark}
+        onClick={() => choose(dark ? "white" : "dark")}
       >
-        <option value="system">System</option>
-        <option value="white">White</option>
-        <option value="dark">Dark</option>
-      </select>
-      <ChevronDown size={14} aria-hidden="true" />
-    </label>
+        <svg
+          className="symbol"
+          viewBox="0 0 100 100"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.6"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <defs>
+            <path id="theme-ray" d="M0 -7 4.5 -3.5V3.5L0 7 -4.5 3.5V-3.5Z" />
+          </defs>
+          <g className="sun">
+            <circle cx="50" cy="50" r="21" />
+            <use href="#theme-ray" x="50" y="10" />
+            <use href="#theme-ray" x="78" y="22" />
+            <use href="#theme-ray" x="90" y="50" />
+            <use href="#theme-ray" x="78" y="78" />
+            <use href="#theme-ray" x="50" y="90" />
+            <use href="#theme-ray" x="22" y="78" />
+            <use href="#theme-ray" x="10" y="50" />
+            <use href="#theme-ray" x="22" y="22" />
+          </g>
+          <g className="moon">
+            <path d="M51 15A35 35 0 1 0 85 61 30 30 0 0 1 51 15Z" />
+            <use href="#theme-ray" x="74" y="24" />
+            <path d="m84 36 3 5-3 5-3-5Z" />
+          </g>
+        </svg>
+      </button>
+      <span>Theme</span>
+      <label className="theme-options" title="Choose theme">
+        <select
+          aria-label="Theme"
+          value={choice}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="system">System</option>
+          <option value="white">White</option>
+          <option value="dark">Dark</option>
+        </select>
+        <ChevronDown size={15} aria-hidden="true" />
+      </label>
+    </div>
   );
 }
 export function Header({ data, path }: { data: Company; path: string }) {
@@ -188,7 +226,7 @@ export function Footer({ data }: { data: Company }) {
           </div>
         </div>
         <div className="copyright">
-          © {new Date().getFullYear()} {data.name}
+          © 2026 {data.name}
           <a href="/admin">Owner login</a>
         </div>
       </div>

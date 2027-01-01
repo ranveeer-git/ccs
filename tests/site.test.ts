@@ -115,6 +115,7 @@ test("Public pages, quote validation, protected owner operations and storage", a
       assert.equal(res.status, 200, path);
       const body = await res.text();
       if (publicPages.includes(path)) {
+        assert.match(body, /class="copyright">© 2026 /);
         const canonical = "http://localhost" + path;
         assert.ok(xml.includes("<loc>" + canonical + "</loc>"));
         assert.ok(body.includes('rel="canonical" href="' + canonical + '"'));
@@ -218,6 +219,12 @@ test("Public pages, quote validation, protected owner operations and storage", a
         assert.match(body, /<title>/);
         assert.match(body, /<script src="\/theme.js"/);
         assert.match(body, /<select aria-label="Theme"/);
+        assert.match(
+          body,
+          /class="theme-button" aria-label="Switch to dark theme"/,
+        );
+        assert.match(body, /<g class="sun">/);
+        assert.match(body, /<g class="moon">/);
         assert.doesNotMatch(
           body.match(/<nav[\s\S]*?<\/nav>/)?.[0] || "",
           /tel:|82693/,

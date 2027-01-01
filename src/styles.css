@@ -203,19 +203,75 @@ nav a:hover:after {
   stroke-width: 2.5;
 }
 .theme-picker {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  min-height: 42px;
-  padding: 0 0.35rem;
-  border-radius: 8px;
-  cursor: pointer;
+  flex-shrink: 0;
 }
-.theme-picker:hover {
+.theme-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: #dc5100;
+  box-shadow: 0 4px 14px #091f4010;
+}
+.theme-button:hover {
+  border-color: var(--orange);
+  transform: scale(1.05);
+}
+.theme-button:active {
+  transform: scale(0.95);
+}
+.theme-button:focus-visible {
+  outline-color: var(--orange);
+}
+.theme-button .symbol {
+  width: 27px;
+  height: 27px;
+}
+.theme-button :is(.sun, .moon) {
+  transform-origin: 50% 50%;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.theme-button .moon {
+  opacity: 0;
+  transform: scale(0.75) rotate(-15deg);
+}
+[data-theme="dark"] .theme-button {
+  color: var(--ink);
+  box-shadow: 0 4px 14px #0003;
+}
+[data-theme="dark"] .theme-button .sun {
+  opacity: 0;
+  transform: scale(0.75) rotate(15deg);
+}
+[data-theme="dark"] .theme-button .moon {
+  opacity: 1;
+  transform: none;
+}
+.theme-button .moon use,
+.theme-button .moon path:last-child {
+  color: var(--orange);
+  fill: currentColor;
+}
+.theme-options {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 42px;
+  border-radius: 8px;
+}
+.theme-options:hover {
   background: var(--light);
 }
-.theme-picker:focus-within {
+.theme-options:focus-within {
   outline: 3px solid #1282ee;
   outline-offset: 2px;
 }
@@ -225,6 +281,7 @@ nav a:hover:after {
 .theme-picker select {
   position: absolute;
   inset: 0;
+  width: 100%;
   margin: 0;
   min-height: 0;
   height: 100%;
@@ -248,18 +305,19 @@ nav a:hover:after {
   .theme-picker span {
     display: inline;
   }
+  .theme-options {
+    margin-left: auto;
+    width: 8rem;
+  }
   .theme-picker select {
     position: static;
-    margin-left: auto;
     opacity: 1;
-    width: 8rem;
-    height: 42px;
     padding-left: 0.85rem;
   }
-  .theme-picker svg:last-child {
+  .theme-options svg {
     display: none;
   }
-  .theme-picker:focus-within {
+  .theme-options:focus-within {
     outline: none;
   }
 }
