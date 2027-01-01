@@ -180,13 +180,15 @@ test("Public pages, quote validation, protected owner operations and storage", a
         assert.equal((body.match(/<h3>Dankuni<\/h3>/g) || []).length, 1);
         for (const pin of ["462046", "712311", "390009"])
           assert.match(body, new RegExp('destination=[^"]*' + pin));
-        for (const [city, coordinates] of [
-          ["Indore", "22.7724444,75.9063333"],
-          ["Bengaluru", "12.8659444,77.6774167"],
+        for (const [city, coordinates, name, phone] of [
+          ["Indore", "22.7724444,75.9063333", "Ravinder", "8269842004"],
+          ["Bengaluru", "12.8659444,77.6774167", "Dinesh Sangwan", "9351622444"],
         ]) {
           const card = body
             .split("<h3>" + city + "</h3>")[1]
             .split("</article>")[0];
+          assert.ok(card.includes(name));
+          assert.ok(card.includes('href="tel:+91' + phone + '"'));
           assert.ok(
             card.includes(
               "https://www.google.com/maps/dir/?api=1&amp;destination=" +
