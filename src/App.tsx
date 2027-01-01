@@ -63,13 +63,11 @@ function Hero({ data }: { data: Company }) {
           className={"scene scene" + slide}
           style={{ y: reduced ? 0 : y }}
         >
-          <motion.img
+          <img
             key={slide}
             src={"/images/" + slides[slide] + ".webp"}
             alt={descriptions[slide]}
             fetchPriority="high"
-            initial={false}
-            animate={{ opacity: 1 }}
           />
         </motion.div>
         <div className="shade" />
@@ -96,7 +94,7 @@ function Hero({ data }: { data: Company }) {
               </a>
             </div>
           </div>
-          <Controls index={slide} total={3} onChange={set} />
+          <Controls index={slide} total={slides.length} onChange={set} />
         </div>
       </section>
       <div className="featureband">

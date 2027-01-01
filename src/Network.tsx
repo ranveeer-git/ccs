@@ -51,7 +51,7 @@ export function Network({ data }: { data: Company }) {
   return (
     <section className="wrap pad">
       <DailyRoute route={data.dailyRoute} />
-      <div className="split network">
+      <div className="split">
         <div className="map">
           <svg
             viewBox={india?.viewBox || "0 0 612 696"}

@@ -42,9 +42,6 @@ importers:
         specifier: ^4.2.1
         version: 4.6.7
     devDependencies:
-      '@svg-maps/india':
-        specifier: ^2.0.0
-        version: 2.0.0
       '@tailwindcss/vite':
         specifier: ^4.1.18
         version: 4.3.5(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))
@@ -722,9 +719,6 @@ packages:
     resolution: {integrity: sha512-YYcodNoko0rmfbnCZIy5m9TXIHNy1c5AxtQBANLZqvUQCVY5EmV4rZNQes15IIk/xJg9ISV0FVie4IzdWTOe8Q==}
     cpu: [x64]
     os: [win32]
-
-  '@svg-maps/india@2.0.0':
-    resolution: {integrity: sha512-2v47x6L9bAzIJlcUtk4AxKyr94gjFiK/vcF4JMdO+1T8BHvt6pcJbr5sSzoEOzMRN7wxYxOZYNmw3rH5bwGd5w==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -1523,8 +1517,6 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
-
-  '@svg-maps/india@2.0.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:

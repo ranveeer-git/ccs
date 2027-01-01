@@ -110,7 +110,6 @@ header {
 .logo,
 nav,
 .headercall,
-.btn,
 .sectionhead,
 .eyebrow,
 .mini,
@@ -317,6 +316,7 @@ nav a:hover:after {
 }
 .btn {
   display: inline-flex;
+  align-items: center;
   justify-content: center;
   gap: 0.65rem;
   min-height: 53px;
@@ -608,6 +608,8 @@ em {
 .adminfields {
   display: grid;
   gap: 1.65rem;
+}
+.cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .pairs,
@@ -700,7 +702,6 @@ li {
 }
 li svg,
 .strengths svg,
-.office > svg,
 .selectedregion h3 svg,
 .route svg {
   color: #ec5d10;
@@ -725,6 +726,7 @@ ul {
 .gallery .controls {
   bottom: 1.1rem;
   left: 1.3rem;
+  z-index: 1;
 }
 .gallery:after {
   content: "";
@@ -732,9 +734,6 @@ ul {
   inset: 65% 0 0;
   background: linear-gradient(transparent, #00112bd9);
   pointer-events: none;
-}
-.gallery .controls {
-  z-index: 1;
 }
 .gallery .track {
   width: 75px;
@@ -792,8 +791,7 @@ ul {
   margin-top: 2.75rem;
   gap: 3rem;
 }
-.strengths svg,
-.office > svg {
+.strengths svg {
   width: 35px;
   height: 35px;
   margin-bottom: 1.2rem;
@@ -908,10 +906,13 @@ footer {
 .footgrid a:not(.logo),
 footer p,
 .copyright {
-  display: block;
-  margin: 0.6rem 0;
   color: #c4d0df;
   font-size: 0.94rem;
+}
+.footgrid a:not(.logo),
+footer p {
+  display: block;
+  margin: 0.6rem 0;
 }
 .footgrid a:not(.logo):hover,
 .copyright a:hover {
@@ -927,7 +928,6 @@ footer p {
   margin: 2rem 0 0;
   padding: 1.5rem 0;
   border-top: 1px solid #ffffff25;
-  display: flex;
   justify-content: space-between;
   gap: 1rem;
 }
@@ -949,8 +949,7 @@ footer p {
 }
 .formbox h2,
 .phones h2,
-.route h2,
-.editor h2 {
+.route h2 {
   font-size: 1.7rem;
 }
 .phones > div {
@@ -1199,15 +1198,10 @@ select {
 }
 @media (max-width: 1240px) {
   .topbar {
-    width: 94%;
     gap: 0.8rem;
   }
   .topbar .actions {
     gap: 1rem;
-  }
-  nav {
-    gap: 1rem;
-    font-size: 0.89rem;
   }
   .headercall {
     font-size: 0.89rem;
@@ -1289,9 +1283,6 @@ select {
   .herocopy p {
     font-size: 1rem;
     max-width: 39vw;
-  }
-  .scene0 img {
-    object-position: 55% center;
   }
   .features {
     width: 92%;
@@ -1497,7 +1488,6 @@ select {
     width: 28px;
   }
   .herocopy .actions {
-    gap: 0.65rem;
     max-width: 100%;
   }
   .hero .scene {

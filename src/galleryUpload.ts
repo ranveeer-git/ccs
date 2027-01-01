@@ -34,10 +34,10 @@ export async function preparePhoto(
       };
     };
     const full = await encode(1920, 0.9);
-    const small = await encode(750, 0.8);
+    const small =
+      Math.max(full.width, full.height) > 750 ? await encode(750, 0.8) : null;
     const src = await upload(full.file);
-    const thumb =
-      Math.max(full.width, full.height) > 750 ? await upload(small.file) : src;
+    const thumb = small ? await upload(small.file) : src;
     return {
       src,
       thumb,

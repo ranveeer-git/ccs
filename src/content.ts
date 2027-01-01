@@ -99,7 +99,7 @@ export const statuses = [
   "Booked",
   "Closed",
 ] as const;
-export type Office = {
+type Office = {
   city: string;
   state: string;
   type: string;

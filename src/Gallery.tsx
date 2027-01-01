@@ -28,7 +28,7 @@ export function Gallery({
     setCurrent((i) => ((i ?? 0) + step + photos.length) % photos.length);
   }
   return (
-    <section className="wrap pad fleet-gallery" aria-label="Fleet photographs">
+    <section className="wrap pad" aria-label="Fleet photographs">
       {preview && (
         <div className="sectionhead">
           <div>

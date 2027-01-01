@@ -52,7 +52,7 @@ export function WhatsApp({
     </a>
   );
 }
-export function Logo({ name }: { name: string }) {
+function Logo({ name }: { name: string }) {
   return (
     <a className="logo" href="/" aria-label={name + " home"}>
       <img width="110" height="46" src="/ccs.svg" alt="CCS" />
@@ -302,7 +302,7 @@ export function OfficeCards({
             key={i}
             className={"panel office" + (head ? " headquarters" : "")}
           >
-            <div className="office-location">
+            <div>
               <div className="mini">
                 <MapPin size={20} />
                 {o.type}
